@@ -36,7 +36,11 @@
 | **后台入口** | 前台**页脚右下角**「管理后台 ↗」：本机访问直接显示，其它域名只有已登录才显示（客户端判定，不影响静态渲染） |
 
 <details>
-<summary>后台截图（仪表盘 / 文章列表 / 编辑器 / 媒体库 / 设置 / 审核台 / 订阅者）</summary>
+<summary>后台截图（登录 / 默认口令警告 / 仪表盘 / 文章列表 / 编辑器 / 媒体库 / 设置 / 审核台 / 订阅者）</summary>
+
+![登录页（首次运行会提示默认密码）](docs/screenshots/10-login-default-password.png)
+
+![还在用默认密码时的警告条](docs/screenshots/27-admin-default-warning.png)
 
 ![仪表盘](docs/screenshots/11-admin-dashboard.png)
 
