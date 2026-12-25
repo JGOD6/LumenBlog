@@ -1,6 +1,7 @@
 import { Header } from '@/components/site/Header';
 import { Footer } from '@/components/site/Footer';
 import { HeadingCopy } from '@/components/site/HeadingCopy';
+import { ImageLightbox } from '@/components/site/ImageLightbox';
 import { ServiceWorkerRegistrar } from '@/components/site/ServiceWorkerRegistrar';
 import { websiteJsonLd } from '@/lib/seo';
 import { getSite } from '@/lib/settings';
@@ -15,6 +16,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <main id="main">{children}</main>
       <Footer site={site} />
       <HeadingCopy />
+      <ImageLightbox />
       <ServiceWorkerRegistrar />
       <script
         type="application/ld+json"

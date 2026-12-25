@@ -58,7 +58,9 @@
   }
 
   .aside {
-    display: none;
+    /* 与文章页同理：桌面列表由 Toc 内部隐藏，这里保留 aside（高度归零）以渲染窄屏浮标 */
+    display: block;
+    height: 0;
   }
 }
 

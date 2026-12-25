@@ -97,3 +97,5 @@ if (cached && cached.mtimeMs === currentMtime) {
 - 渲染策略要按角色分，不能按"站点风格"分。
 - 静态化的前提是"页面集合可枚举"，动态内容集合天然不可枚举。
 - 缓存 key 要能表达"内容变了吗"，mtime 是最省事又最可靠的那个信号。
+
+文章页上读者直接看到的东西 —— 颜色、间距、代码块 —— 的取舍见[用 CSS 变量搭一套设计系统](/posts/css-variables-design-system)；如果只想先把这个站跑起来，回到[为什么我要自己写一个博客](/posts/why-i-build-my-own-blog)。

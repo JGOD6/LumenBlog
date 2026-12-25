@@ -67,7 +67,8 @@ let highlighterPromise: Promise<Highlighter> | null = null;
 
 function getHighlighter(): Promise<Highlighter> {
   highlighterPromise ??= createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    // -default 变体是 GitHub 现行配色，比旧版 github-light 的 token 色更深、更稳过 AA
+    themes: ['github-light-default', 'github-dark-default'],
     langs: [...LANGS],
   });
   return highlighterPromise;
@@ -275,7 +276,7 @@ function rehypeShiki() {
 
       const { children } = highlighter.codeToHast(code.replace(/\n$/, ''), {
         lang,
-        themes: { light: 'github-light', dark: 'github-dark' },
+        themes: { light: 'github-light-default', dark: 'github-dark-default' },
         defaultColor: false,
       });
       const pre = (children as any[]).find((c) => c?.type === 'element' && c.tagName === 'pre');

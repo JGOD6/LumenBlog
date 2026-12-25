@@ -1,0 +1,134 @@
+/*
+ * 图片灯箱（components/site/ImageLightbox.tsx）
+ * 全屏遮罩用近黑半透明 + backdrop-filter 虚化，让图片成为唯一焦点；
+ * 浅色主题下同样使用深色遮罩 —— 看图时"外面变暗"比"外面变白"更符合预期。
+ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  background: rgb(8 9 11 / 88%);
+  backdrop-filter: blur(6px);
+  animation: fade-in 160ms var(--ease-out);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: min(96vw, 1500px);
+  max-height: 86vh;
+  margin: 0;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--r-md);
+  box-shadow: 0 40px 80px -32px rgb(0 0 0 / 70%);
+  background: var(--bg-elev);
+  cursor: zoom-out;
+}
+
+.caption {
+  color: rgb(255 255 255 / 72%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 70ch;
+  margin: 0 auto;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.nav,
+.close,
+.raw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--sp-3);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--r-full);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+
+.nav:hover,
+.close:hover,
+.raw:hover {
+  background: rgb(255 255 255 / 18%);
+  border-color: rgb(255 255 255 / 34%);
+}
+
+.raw {
+  text-decoration: none;
+}
+
+.counter {
+  min-width: 56px;
+  color: rgb(255 255 255 / 72%);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding: var(--sp-3);
+    gap: var(--sp-2);
+  }
+
+  .image {
+    max-height: 76vh;
+  }
+
+  .caption {
+    font-size: 0.75rem;
+  }
+}
+
+/* 尊重系统的「减少动效」：只留淡入都没有必要，直接不播动画 */
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
+  }
+
+  .nav,
+  .close,
+  .raw {
+    transition: none;
+  }
+}

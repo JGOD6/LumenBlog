@@ -86,3 +86,5 @@ function isPublic(status: PostStatus, publishedAt: Date, now: Date): boolean {
 至于技术细节，我会单独写在「博客搭建记」这个专栏里 —— 包括那些最后没采用的方案，和把它们放弃的具体理由。
 
 如果你也想搭一个，欢迎直接从这套结构抄走。它没有秘密，全部代码都在本地，全部内容都是你能打开的文件。
+
+想接着看这套结构怎么落地：另一篇[渲染策略](/posts/rendering-strategy-for-a-blog)讲了哪些页面静态、哪些按请求渲染；整套技术栈的取舍理由在[关于页](/p/about)；专栏[博客搭建记](/series/博客搭建记)按顺序收录了搭建过程。

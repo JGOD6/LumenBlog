@@ -321,7 +321,11 @@
   }
 
   .aside {
-    display: none;
+    /* 桌面目录列表在 Toc 组件内部用 CSS 隐藏；这里不能 display:none，
+       否则窄屏的「目录」浮标与底部抽屉（都渲染在 Toc 里）也一起没了。
+       高度归零后它不占网格空间，浮标本身是 fixed。 */
+    display: block;
+    height: 0;
   }
 
   .relatedGrid {

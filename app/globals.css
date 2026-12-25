@@ -91,8 +91,9 @@
     --danger: #dc2626;
     --success: #15803d;
     --grad-hero: linear-gradient(135deg, #4f46e5, #06b6d4);
-    --code-bg: #f7f5ef;
-    --code-head-bg: #efece3;
+    /* 代码块用纯白底：Shiki 的浅色 token 色是照白底调的，压在米色上会掉到 4.2:1（Lighthouse 实测） */
+    --code-bg: #ffffff;
+    --code-head-bg: #f6f5f1;
     --shadow-sm: 0 1px 2px rgb(23 24 28 / 4%), 0 1px 1px rgb(23 24 28 / 3%);
     --shadow-md: 0 4px 16px -4px rgb(23 24 28 / 8%), 0 2px 6px -2px rgb(23 24 28 / 5%);
     --shadow-lg: 0 24px 48px -16px rgb(23 24 28 / 16%);
@@ -561,6 +562,12 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    /* 浅色底上要把 accent 压深：原色直接当正文色对比度只有 2:1 左右（Lighthouse 实测） */
+    color: color-mix(in srgb, var(--callout-color, var(--accent)) 62%, #000);
+  }
+
+  [data-theme='dark'] .prose .callout-title {
+    /* 深色底反过来要提亮，用原色即可 */
     color: var(--callout-color, var(--accent));
   }
 
