@@ -1,7 +1,7 @@
 # 06 · 在 VSCode 里运行、调试、跑测试与停止
 
 > 适用对象：本机（Windows 11）自己动手跑这个博客的人。
-> 本文所有命令都在 **PowerShell** 里执行，工作目录为 `D:\Class\Blog\Doubaoblog`。
+> 本文所有命令都在 **PowerShell** 里执行，工作目录为 `D:\Class\Blog\LumenBlog`。
 > 项目里的 `.vscode/` 已经配好，打开文件夹就能用，不必自己写 json。
 
 ## 准备：这台机器得先有 Node.js
@@ -105,8 +105,8 @@ npm.cmd run build
 
 ### 方式 A：终端（最直接）
 
-1. VSCode 里 `文件 → 打开文件夹`，选 `D:\Class\Blog\Doubaoblog`（**必须是这个文件夹本身，不要选上一层**，否则 Next 找不到项目）。
-2. `` Ctrl+` `` 打开终端，确认提示符是 `PS D:\Class\Blog\Doubaoblog>`。
+1. VSCode 里 `文件 → 打开文件夹`，选 `D:\Class\Blog\LumenBlog`（**必须是这个文件夹本身，不要选上一层**，否则 Next 找不到项目）。
+2. `` Ctrl+` `` 打开终端，确认提示符是 `PS D:\Class\Blog\LumenBlog>`。
 3. 输入 `npm run dev`，等到出现：
 
 ```
@@ -276,7 +276,7 @@ Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force
 
 ```powershell
 # 进入项目
-cd D:\Class\Blog\Doubaoblog
+cd D:\Class\Blog\LumenBlog
 
 # 开发（改代码立刻生效）
 npm run dev                      # 执行策略禁脚本时用：npm.cmd run dev
