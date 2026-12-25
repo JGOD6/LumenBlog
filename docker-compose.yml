@@ -1,0 +1,43 @@
+# Lumen · 流明 —— 单机 Docker 部署
+#
+#   docker compose up -d --build          首次构建并启动
+#   docker compose logs -f blog           看日志
+#   docker compose down                   停止（data/ 不会丢）
+#
+# 首次启动后用默认口令 lumen-2026 登录 /admin/login，然后立刻改密（后台顶部会红条提醒）。
+
+services:
+  blog:
+    build:
+      context: .
+      args:
+        # 构建期内联：换域名要改这里再重新 build
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3055}
+    image: lumen-blog:local
+    container_name: lumen-blog
+    restart: unless-stopped
+    ports:
+      - '3055:3055'
+    environment:
+      # 数据目录固定在卷上；容器重建不丢数据
+      LUMEN_DATA_DIR: /app/data
+      # 可选：用环境变量覆盖默认后台口令（密码不会落在镜像层里）
+      LUMEN_ADMIN_PASSWORD: ${LUMEN_ADMIN_PASSWORD:-}
+      # 可选：设为 1 则禁止默认口令登录（配合首次 setup 流程）
+      LUMEN_DISABLE_DEFAULT_PASSWORD: ${LUMEN_DISABLE_DEFAULT_PASSWORD:-}
+      TZ: Asia/Shanghai
+    volumes:
+      # 必须挂：后台口令、评论、订阅、上传图片、统计都在 data/
+      - ./data:/app/data
+      # 建议挂：文章是 Markdown，挂出来才能在宿主上用编辑器直接改
+      - ./content:/app/content
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3055/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3

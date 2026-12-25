@@ -32,8 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: site.title,
       title: site.title,
       description: site.description,
+      // 动态生成的站点卡（构建期静态化，见 app/og/route.tsx）
+      images: [{ url: '/og', width: 1200, height: 630, alt: site.title }],
     },
-    twitter: { card: 'summary_large_image', title: site.title, description: site.description },
+    twitter: {
+      card: 'summary_large_image',
+      title: site.title,
+      description: site.description,
+      images: [{ url: '/og', width: 1200, height: 630, alt: site.title }],
+    },
     // favicon 由 app/icon.svg 自动注入；iOS 主屏图标不认 SVG，得单独指一张 PNG。
     icons: {
       icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],

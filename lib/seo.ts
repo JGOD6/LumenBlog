@@ -7,6 +7,8 @@ interface MetadataInput {
   description?: string;
   path?: string;
   image?: string;
+  /** 社交卡片图（1.91:1）。缺省用 `/og`，文章页传 `/og/<slug>`，见 app/og/ 下的两个 route */
+  ogImagePath?: string;
   type?: 'website' | 'article';
   publishedAt?: string;
   updatedAt?: string;
@@ -25,6 +27,7 @@ export function buildMetadata({
   description,
   path = '/',
   image,
+  ogImagePath,
   type = 'website',
   publishedAt,
   updatedAt,
@@ -35,7 +38,9 @@ export function buildMetadata({
   const site = getSite();
   const desc = description ?? site.description;
   const url = new URL(path, site.url).toString();
-  const ogImage = image ? new URL(image, site.url).toString() : undefined;
+  // 社交卡片永远用动态生成的那张（尺寸统一、有站名），封面图留给页面内的视觉和 JSON-LD
+  const ogImage = new URL(ogImagePath ?? '/og', site.url).toString();
+  const ogAlt = title ?? site.title;
 
   return {
     title: absoluteTitle && title ? { absolute: title } : title,
@@ -45,19 +50,19 @@ export function buildMetadata({
     openGraph: {
       type,
       url,
-      title: title ?? site.title,
+      title: ogAlt,
       description: desc,
       siteName: site.title,
       locale: 'zh_CN',
-      images: ogImage ? [{ url: ogImage }] : undefined,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: ogAlt }],
       publishedTime: publishedAt,
       modifiedTime: updatedAt,
     },
     twitter: {
       card: 'summary_large_image',
-      title: title ?? site.title,
+      title: ogAlt,
       description: desc,
-      images: ogImage ? [ogImage] : undefined,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: ogAlt }],
     },
   };
 }
@@ -67,6 +72,7 @@ export function postMetadata(post: PostMeta): Metadata {
     title: post.title,
     description: post.summary,
     path: `/posts/${post.slug}`,
+    ogImagePath: `/og/${post.slug}`,
     image: post.cover,
     type: 'article',
     publishedAt: post.publishedAt,
@@ -105,7 +111,11 @@ export function articleJsonLd(post: PostMeta) {
     author: { '@type': 'Person', name: site.author.name },
     publisher: { '@type': 'Organization', name: site.title },
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${site.url}/posts/${post.slug}` },
-    image: post.cover ? [new URL(post.cover, site.url).toString()] : undefined,
+    image: [
+      post.cover
+        ? new URL(post.cover, site.url).toString()
+        : new URL(`/og/${post.slug}`, site.url).toString(),
+    ],
     keywords: post.tags.join(','),
     articleSection: post.categories.join(','),
     wordCount: post.wordCount,
