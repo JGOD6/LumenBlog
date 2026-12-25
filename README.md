@@ -131,12 +131,12 @@ npm run new -- "文章标题"     # 新建一篇草稿 md
 npm run icons                # 从 app/icon.svg 重出 PWA / iOS 四张图标（改 favicon 后跑一次）
 ```
 
-**版本库与 CI**：仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`），但**还没有 remote**。想挂到 GitHub：
+**版本库与 CI**：仓库已经推到 GitHub —— **<https://github.com/your-github-name/LumenBlog>**（`main` 分支）。日常只需推代码：
 
 ```powershell
-# 先在 GitHub 上建一个空仓库（不要勾选初始化 README / .gitignore / LICENSE）
-git remote add origin https://github.com/your-github-name/<仓库名>.git
-git push -u origin main
+git add -A
+git commit -m "feat: xxx"
+git push                       # remote 已配好，见 git remote -v
 ```
 
 推上去之后，`.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 53 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`，不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
