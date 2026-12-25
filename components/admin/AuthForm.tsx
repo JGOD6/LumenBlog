@@ -52,10 +52,14 @@ export function AuthForm({ initialized, nextPath, defaultPasswordHint }: AuthFor
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
       <p className={styles.kicker}>{firstRun ? '首次使用' : '欢迎回来'}</p>
-      <h1 className={styles.title}>{firstRun ? '登录后台（默认密码）' : '登录后台'}</h1>
+      <h1 className={styles.title}>
+        {firstRun ? (defaultPasswordHint ? '登录后台（默认密码）' : '登录后台') : '登录后台'}
+      </h1>
       <p className={styles.lead}>
         {firstRun
-          ? '这是一个博客模板，第一次登录用默认口令即可，进后台后请立刻改成自己的密码。'
+          ? defaultPasswordHint
+            ? '这是一个博客模板，第一次登录用默认口令即可，进后台后请立刻改成自己的密码。'
+            : '这个实例还没有管理员，而且默认口令被关掉了：先设环境变量 LUMEN_ADMIN_PASSWORD，或用 POST /api/auth/setup 建一个，再回来登录。'
           : '输入你在「站点设置 → 账号安全」里设置的管理密码。'}
       </p>
 

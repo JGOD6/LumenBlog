@@ -51,8 +51,12 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
           <AuthForm
             initialized={isInitialized()}
             nextPath={nextPath}
-            // 只有"全新实例 + 没设 LUMEN_ADMIN_PASSWORD"才会真的用默认口令播种
-            defaultPasswordHint={process.env.LUMEN_ADMIN_PASSWORD ? null : DEFAULT_ADMIN_PASSWORD}
+            // 只有"全新实例 + 没设 LUMEN_ADMIN_PASSWORD + 没关掉自动播种"才真的用默认口令
+            defaultPasswordHint={
+              process.env.LUMEN_ADMIN_PASSWORD || process.env.LUMEN_DISABLE_DEFAULT_PASSWORD === '1'
+                ? null
+                : DEFAULT_ADMIN_PASSWORD
+            }
           />
         </div>
       </div>
