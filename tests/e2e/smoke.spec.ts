@@ -91,7 +91,10 @@ test('文章页：评论区挂载完成，空表单不会让人提交', async ({
 test('后台守卫：未登录访问 /admin 被送到登录页', async ({ page }) => {
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/login/);
-  await expect(page.locator('input[type="password"]')).toBeVisible();
+  // 登录页有两种形态：本机已初始化过（1 个密码框）与全新实例（首次设置密码，2 个密码框）。
+  // 不加 .first() 的话，后者会让 strict mode 直接报「resolved to 2 elements」——
+  // 本地有 data/admin.json 永远碰不到，CI 上一上来就撞（2026-12-25 首次上 CI 时抓到）。
+  await expect(page.locator('input[type="password"]').first()).toBeVisible();
 });
 
 test('留言板：独立页面挂在留言 slug 上，表单可用', async ({ page }) => {
