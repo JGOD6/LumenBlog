@@ -2,11 +2,11 @@
 
 > 一个可以直接拿去用的个人技术博客模板：Markdown 是内容，文件是数据库，好看是必要条件。
 
-**这是什么**：单作者、自托管、零外部依赖的完整博客系统 —— 读者侧 14 个页面 + 8 个资源路由（rss / atom / sitemap / robots / manifest / icon / search-index / uploads）、后台 9 个页面、17 个 `/api` 接口，自带评论审核、邮件订阅、全文搜索、PWA 离线阅读。**不需要数据库、不需要对象存储、不需要任何第三方服务**，`npm ci` 之后就能跑。
+**这是什么**：单作者、自托管、零外部依赖的完整博客系统 —— 读者侧 14 个页面 + 8 个资源路由（rss / atom / sitemap / robots / manifest / icon / search-index / uploads）+ 2 个动态 OG 图路由、后台 9 个页面、18 个 `/api` 接口（含 `/api/health`），自带评论审核、邮件订阅、全文搜索、PWA 离线阅读、图片灯箱、移动端目录抽屉。**不需要数据库、不需要对象存储、不需要任何第三方服务**，`npm ci` 之后就能跑；也可以 `docker compose up -d --build`。
 
 **给谁用**：想有一个自己的技术博客、又不想把内容交给平台的人；想读一个真实体量的 Next.js 项目怎么从需求写到上线的人。
 
-**完成度**：✅ M0–M4 全部交付，M5 打磨 6 项（4 完成 / 2 部分）；**193 例单测 + 53 条 E2E（smoke 10 / 接口 34 / PWA 5 / axe 4）全绿**，CI 双 job 在 GitHub Actions 上实跑通过。逐条差距见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。
+**完成度**：✅ M0–M4 全部交付，M5 打磨 8 项遗留已补齐（动态 OG 图 / Docker / 内链检查 / 灯箱 / 移动端目录 / Lighthouse 实测 / CSP 与安全头 / `/api/health`）；**193 例单测 + 58 条 E2E（smoke 10 / 接口 34 / PWA 5 / axe 4 / quality 5）全绿**，CI 双 job 在 GitHub Actions 上实跑通过。**Lighthouse 实测**：首页 99 / 100 / 100 / 100，LCP 1.9s；文章页 98 / 100 / 100 / 100，LCP 2.2s（CLS 均为 0）。逐条差距见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。
 
 > **默认后台密码：`lumen-2026`** ｜ 入口：前台页脚右下角「管理后台 ↗」或 `/admin`
 > 首次登录后请立刻到「站点设置 → 账号安全」改掉（后台顶部会一直挂红色提醒直到你改）。
@@ -146,12 +146,17 @@ npm run build; npm start     # 生产
 npm run lint                 # ESLint（next/core-web-vitals + typescript）
 npm run typecheck            # tsc --noEmit
 npm run test                 # Vitest 单元测试（193 例，约 1.8s）
-npm run test:e2e             # Playwright 端到端（53 条；需先 build，自动用 3055 端口）
-npm run check                # lint + typecheck + test + build 四连
+npm run test:e2e             # Playwright 端到端（58 条；需先 build，自动用 3055 端口）
+npm run check                # lint + typecheck + 内链检查 + test + build 五连
+npm run check:links          # 只查内链（死链退出 1；--strict 时"指向草稿"也算错）
 npm run backup               # content/ + data/ 打包成 backups/lumen-*.zip（零依赖，排除 .secret）
 npm run new -- "文章标题"     # 新建一篇草稿 md
 npm run icons                # 从 app/icon.svg 重出 PWA / iOS 四张图标（改 favicon 后跑一次）
+curl -s localhost:3000/api/health   # 健康检查：版本 / 运行时长 / dataWritable / 计数 / 最近备份
+docker compose up -d --build       # 或者用 Docker 跑（见 docs/09 §6）
 ```
+
+> `npm run build` 会顺带跑 `scripts/gen-csp.mjs`，给 `script-src` 算内联脚本指纹（写入 `.next/csp-hashes.json`）。**别跳过这一步**，否则生产模式下 CSP 只剩降级形态。
 
 **第一次打开**：`http://localhost:3000/admin`（或点前台**页脚右下角**的「管理后台 ↗」），输入默认密码 `lumen-2026` → 「站点设置」改密码与站名 → 「文章」写第一篇。详见 [docs/07-后台使用说明.md](docs/07-后台使用说明.md)。
 
@@ -164,7 +169,7 @@ git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git add -A; git commit -m "init: 从 Lumen 模板开始"; git push -u origin main
 ```
 
-推上去后 `.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 53 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`（值 = 你改过的后台密码，或默认的 `lumen-2026`），不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
+推上去后 `.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 58 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`（值 = 你改过的后台密码，或默认的 `lumen-2026`），不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
 
 写一篇新文章的完整流程：`npm run new -- "标题"` → 编辑 `content/posts/*.md` → frontmatter 里把 `status: draft` 改成 `published` → 刷新页面。开发模式下改文件即时生效。
 
@@ -173,16 +178,19 @@ git add -A; git commit -m "init: 从 Lumen 模板开始"; git push -u origin mai
 ## 目录一览
 
 ```
-app/          路由与页面（读者侧 RSC/ISR，后台 admin/ 与 api/ 全动态；uploads/ 接管上传物）
-components/   site/ 读者侧组件，admin/ 后台组件
+app/          路由与页面（读者侧 RSC/ISR，后台 admin/ 与 api/ 全动态；uploads/ 接管上传物；og/ 出分享图）
+components/   site/ 读者侧组件（含 ImageLightbox / Toc 抽屉），admin/ 后台组件
 features/     领域服务：posts（repository / schema / service）
-lib/          能力层：markdown search text date seo site settings fs-store auth api stats visitor rate-limit comments subscribers admin/
+lib/          能力层：markdown search text date seo og site settings fs-store auth api stats visitor rate-limit comments subscribers admin/
 content/      文章与独立页面（Markdown，文件即真相）
 data/         运行期数据（管理口令、会话密钥、上传图、回收站、设置、重定向表、浏览量、反应、评论与留言、订阅名单；已 gitignore）
 public/       sw.js（Service Worker）、icons/（PWA 与 iOS 图标）
-scripts/      新建文章、全站备份（content/ + data/）、PWA 图标生成
-tests/        unit/（Vitest 12 文件 193 例）、e2e/（Playwright smoke 10 + api 34 + pwa 5 + a11y 4）
+assets/fonts/ OG 图的中文字形（Noto Sans SC Bold 的 GB2312 子集 + OFL 许可证；删掉则自动退回拉丁占位）
+scripts/      新建文章、全站备份、PWA 图标、内链检查、CSP 指纹
+tests/        unit/（Vitest 12 文件 193 例）、e2e/（Playwright smoke 10 + api 34 + pwa 5 + a11y 4 + quality 5）
+reports/      Lighthouse 实测报告（home / post 的 json + html）
 docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说明 / 现状与待办 / **模板与部署接入** / 截图
+Dockerfile    docker-compose.yml  ｜  middleware.ts（CSP + 安全头）
 .vscode/      调试配置（launch/tasks/settings，F5 即用）
 ```
 
@@ -202,7 +210,8 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - [x] M3.1 互动第一步（单测扩到 95 例，两个 API + 两个客户端组件 + 仪表盘访问统计）
 - [x] M3.2 评论闭环（评论 API + 反垃圾 + 审核台 + 评论区，单测 142 例 / E2E 6 条）
 - [x] M3.3 留言板与订阅（`/guestbook`、`/api/subscribe`、`/admin/subscribers`、4 条 axe 无障碍扫描；单测 167 例 / E2E 14 条（当日随后扩到 48 条））
-- [ ] M5 打磨与交付（已做：`new-post` / `backup` / `gen-icons` 脚本、四道质量闸、测试、**axe 无障碍清零**、**接口集成测试 34 条**、**PWA（manifest + SW + 离线页）**、**CI 双 job 远端实跑通过**、**模板化（默认口令 + 去个人信息 + docs/09 部署手册）**；未做：动态 OG / Docker / 内链检查 / 灯箱）
+- [x] M5 打磨与交付（`new-post` / `backup` / `gen-icons` / `check-links` / `gen-csp` 脚本、五道质量闸、193 单测 + 58 条 E2E、**axe 无障碍清零**、**接口集成 34 条**、**PWA**、**CI 双 job 远端实跑通过**、**模板化**、**动态 OG 图（含中文字体）**、**Docker**、**Lighthouse 实测**、**CSP + 安全头**、**`/api/health`**）
+- [ ] M5 尾巴：门牌号补齐（FR-406 友链、FR-611 导入导出、FR-612 数据来源声明）、Docker 镜像实机验收、后台编辑器端到端测试
 
 ## 已知边界
 
@@ -210,11 +219,14 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - 不支持 Serverless 平台部署（文件系统只读且无状态；上传物在 `data/uploads/`，需要持久磁盘）。
 - 后台是**单管理员**：没有注册、多角色、操作审计；改密码不会让已签发的会话立即失效。
 - 搜索为 bigram 匹配（**线性打分，不是倒排**），无同义词、纠错与拼音。
-- **评论与留言只支持一级回复**（顶层 + 回复），更深的会被压成顶层；渲染只支持粗体/斜体/行内代码/链接/换行，引用块、列表、图片、表格一律当纯文本（安全设计，见 ADR-019）。**留言板与评论区共用一张表、一个接口、一个审核台**，靠保留 slug `__guestbook__` 区分（ADR-020）。**友链页、阅读历史、灯箱、Mermaid 未做**。
+- **评论与留言只支持一级回复**（顶层 + 回复），更深的会被压成顶层；渲染只支持粗体/斜体/行内代码/链接/换行，引用块、列表、图片、表格一律当纯文本（安全设计，见 ADR-019）。**留言板与评论区共用一张表、一个接口、一个审核台**，靠保留 slug `__guestbook__` 区分（ADR-020）。**友链页、阅读历史、Mermaid 未做**（**图片灯箱已做**：`components/site/ImageLightbox.tsx`）。
 - **订阅只收集、不发信**：`/api/subscribe` 只把邮箱落进 `data/subscribers.json`（小写归一、全表唯一、上限 5000），没有 double opt-in，也不接 SMTP —— 导出 CSV 后**第一封邮件必须是"确认订阅"**，否则可能被判垃圾邮件（ADR-021）。同地址重复提交返回"已在名单里"，退订只改状态不删行。
 - 浏览量的 **UV 依赖匿名 Cookie**：读者清 Cookie / 换设备即算新访客（UV 偏高）；禁用 Cookie 的浏览器每次点击都算新访客（靠限流与 5000 上限兜底）。**单篇 PV 不在前台显示**（文章页是 SSG，嵌计数会变动态渲染），只在后台仪表盘可见。
-- **自动化测试**覆盖**单元（`lib/` 纯逻辑 193 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍**，共 **53 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖）。CI 双 job 已在 GitHub Actions 上实跑通过（`quality` 55s / `e2e` 82s），但 CI 上没有 `data/admin.json`，所以带口令的用例会被 skip —— 完整回归要在本机跑。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**。
-- **Lighthouse / LCP / 首屏 JS 体积都未实测**，`docs/01` §6.1 的性能预算是目标值，不是测量值。
+- **自动化测试**覆盖**单元（`lib/` 纯逻辑 193 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍 + 5 条质量闸（health / OG 尺寸 / CSP 指令 / 移动端抽屉 / 灯箱）**，共 **58 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖）。CI 双 job 已在 GitHub Actions 上实跑通过（`quality` 55s / `e2e` 82s），但 CI 上没有 `data/admin.json`，所以带口令的用例会被 skip —— 完整回归要在本机跑。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**。
+- **性能已实测但只覆盖两个页面**：本机 Chrome headless 跑 `lighthouse@12`，首页 99/100/100/100（LCP 1.9s）、文章页 98/100/100/100（LCP 2.2s），CLS 均为 0；报告在 `reports/lighthouse/`。**没有接进 CI**（`lighthouserc.json` 未做），换机器/换数据要重新跑。首屏 JS 103 kB（构建日志口径）。
+- **CSP 的 `script-src` 默认仍带 `'unsafe-inline'`**：运行时渲染的页面（`/search`、`/posts?page=N`、`/admin/*`、动态 404）没法预生成内联脚本指纹。其余 8 条指令已收紧，`LUMEN_CSP_STRICT=1` 可强开 hash 严格模式（那些页面会失效）。完整实验数据见 `docs/02 §11.3`。**注意**：严格模式的响应头约 11.2KB，Nginx 需 `large_client_header_buffers 4 32k`。
+- **Docker 镜像未实机验证**：`Dockerfile` / `docker-compose.yml` 已写好并逐项核对（三阶段、非 root、healthcheck 打 `/api/health`、双卷挂载），但本机没装 Docker，没跑过 `docker compose up`。首次使用照 `docs/09 §6` 的验收清单走。
+- **OG 图与构建绑定**：`/og` 与 `/og/<slug>` 在 build 期出 PNG，改标题/加文章必须重新 build。中文字形靠 `assets/fonts/` 里 2.1MB 的子集（GB2312 6763 字），生僻字会缺；删掉该目录会自动退回拉丁占位。
 - `npm run backup` 打包 `content/` + `data/`，但**不含 `data/.secret`**（恢复后需重新登录一次）。
 - **评论与订阅限流按 IP**：本地或反代不透传 `x-forwarded-for` 时，所有人共用一个窗口（评论 5 条 / 订阅 3 次，各 10 分钟）；NAT 后的读者也会共享额度。限流窗口存在**进程内存**里，重启即清零。
 - **模板默认口令 `lumen-2026` 只适合本地体验**：部署到公网前必须改（后台会挂警告条直到你改）；也可以一开始就用 `LUMEN_ADMIN_PASSWORD` 指定。改密码不会让已签发的旧会话立即失效（会话是 30 天签名 Cookie）。

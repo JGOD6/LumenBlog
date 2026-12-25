@@ -428,6 +428,9 @@ double opt-in 的确认/退订链路。要做时新增 `confirmToken / confirmed
 | `/api/admin/subscribers` | GET | 已登录 | `?format=json`（summary + 按时间倒序的 items）/ `?format=csv`（带 BOM 的附件） |
 | `/api/settings` | GET / PUT / DELETE | 全部需登录（PUT 另需 CSRF） | GET 返回「当前生效值 + 后台存过的值 + 是否被改过」；PUT 覆盖保存，空字段即回出厂值；DELETE 删掉 `data/settings.json` 回出厂值 |
 | `/uploads/{月份}/{文件名}` | GET | 公开 | 读盘返回上传物，`immutable` 长缓存（见 ADR-015） |
+| `/api/health` | GET | 公开（无 CSRF） | 健康检查。返回 `{ ok, data: { status: 'ok'\|'degraded', version, uptimeSec, startedAt, dataWritable, dataDir: 'external'\|'default', counts: { posts, pendingComments, subscribers }, lastBackupAt } }`。`dataWritable` 是**真写一个探针文件**判定的（`fs.access` 在只读挂载上对 root 会骗人）；不回显绝对路径。`force-dynamic`，不缓存 |
+| `/og` | GET | 公开 | 站点社交卡片，1200×630 PNG（构建期静态化）。`Cache-Control: public, max-age=0, s-maxage=31536000, immutable` |
+| `/og/{slug}` | GET | 公开 | 每篇文章的卡片，`generateStaticParams` 在构建期为每篇已发布文章出一张；草稿没有卡（与"草稿在公开路由上等于不存在"同一条规则）。中文字形来自 `assets/fonts/NotoSansSC-Bold-subset.ttf`，删掉则自动退回拉丁占位 |
 
 ### 11.2 文章写入 body（POST / PATCH 共用）
 
@@ -486,5 +489,5 @@ PATCH 是**局部更新**：没提交的字段沿用原值，避免"只改个标
 | `/api/pages`（独立页 CRUD） | `content/pages/{about,projects}.md` 构建期读取 | 不做 |
 | `/api/auth/[...]` 里的 `GET /api/auth/me` 之类 | 统一用 `GET /api/auth/session` | — |
 
-> 判据很简单：**`app/api` 下现在有 17 个 `route.ts`**（M3.3 新增的 `subscribe` 与 `admin/subscribers` 各一个已计入），上面这些一个都不在里面。`app/` 其它位置另有 4 个 `route.ts`（`rss.xml`、`atom.xml`、`search-index.json`、`uploads/[...path]`），不算 API 层。对接时以 §11.1 为准，别看第 1–9 节的示例去猜。
+> 判据很简单：**`app/api` 下现在有 18 个 `route.ts`**（第十一轮新增 `health`，M3.3 的 `subscribe` 与 `admin/subscribers` 早已计入），上面这些一个都不在里面。`app/` 其它位置另有 6 个 `route.ts`（`rss.xml`、`atom.xml`、`search-index.json`、`uploads/[...path]`、`og`、`og/[slug]`），不算 API 层。对接时以 §11.1 为准，别看第 1–9 节的示例去猜。
 
