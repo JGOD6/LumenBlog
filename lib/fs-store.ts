@@ -16,7 +16,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const DATA_DIR = path.join(process.cwd(), 'data');
+/**
+ * 数据目录默认是项目根下的 `data/`。
+ * 部署时想把它放到别处（另一块盘、备份卷、容器挂载点），设环境变量
+ * `LUMEN_DATA_DIR` 即可，例如 `LUMEN_DATA_DIR=/var/lib/lumen`。
+ * 换成绝对路径后 `data/` 里的一切（文章、评论、上传、口令、会话密钥）都跟着走。
+ */
+export const DATA_DIR = process.env.LUMEN_DATA_DIR
+  ? path.resolve(process.env.LUMEN_DATA_DIR)
+  : path.join(process.cwd(), 'data');
 /**
  * 上传目录刻意**不放在 `public/` 下**。
  *

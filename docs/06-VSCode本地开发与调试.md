@@ -290,7 +290,7 @@ npm run lint
 # 三连：交活/上线前跑一次（lint → 类型 → 单测 → 构建）
 npm run check
 
-# 单元测试（181 例，不需要起服务）
+# 单元测试（193 例，不需要起服务）
 npm run test
 npm run test:watch               # 边改边跑
 
@@ -332,7 +332,7 @@ VSCode 快捷键：`F5` 调试启动 / `Ctrl+Shift+B` 跑默认任务 / `Ctrl+Sh
 
 | 层 | 命令 | 前置要求 | 耗时 | 数量 |
 | --- | --- | --- | --- | --- |
-| 单元（Vitest） | `npm run test` | 无，不需要起服务 | ~1.8s | 11 文件 / 181 例 |
+| 单元（Vitest） | `npm run test` | 无，不需要起服务 | ~1.8s | 12 文件 / 193 例 |
 | 端到端（Playwright） | `npm run test:e2e` | **必须先 `npm run build`** | ~15s | 48 条（smoke 10 + api 34 + axe 4） |
 | 只想跑接口那层 | `npx playwright test tests/e2e/api.spec.ts` | 同上 | ~4s | 34 条（其中 4 条需口令，见下） |
 
@@ -352,7 +352,7 @@ npm run test          # 跑一遍就退出
 npm run test:watch    # 改了文件自动重跑，按 q 退出
 ```
 
-覆盖的是纯逻辑与静态约定，共 11 个文件 181 例：`lib/markdown.ts`（12 例）、`lib/search.ts`（18 例）、`lib/fs-store.ts`（17 例）、`lib/stats.ts`（25 例）、`lib/comments.ts`（50 例，含留言板 3 例与回复层级 3 例）、`lib/subscribers.ts`（19 例）、`lib/rate-limit.ts`（5 例）、`lib/visitor.ts`（3 例）、`lib/date.ts`（15 例）、`tests/unit/css-tokens.test.ts`（3 例）、`tests/unit/pwa.test.ts`（14 例，manifest 字段 / 图标真实尺寸 / SW 的 5 条不变量）。选的都是"改了看不出来、坏了很难查"的地方 —— 比如并发写 JSON 会不会丢更新、中文搜"闭包"能不能命中、代码块行数标记对不对、评论渲染会不会被 `<img onerror>` 穿过去、订阅满员时会不会把新人挤进来。
+覆盖的是纯逻辑与静态约定，共 12 个文件 193 例：`lib/markdown.ts`（12 例）、`lib/search.ts`（18 例）、`lib/fs-store.ts`（17 例）、`lib/stats.ts`（25 例）、`lib/comments.ts`（50 例，含留言板 3 例与回复层级 3 例）、`lib/subscribers.ts`（19 例）、`lib/rate-limit.ts`（5 例）、`lib/visitor.ts`（3 例）、`lib/date.ts`（15 例）、`lib/auth.ts`（12 例，默认口令播种 / 改密后清除标记 / scrypt 往返 / 强度规则）、`tests/unit/css-tokens.test.ts`（3 例）、`tests/unit/pwa.test.ts`（14 例，manifest 字段 / 图标真实尺寸 / SW 的 5 条不变量）。选的都是"改了看不出来、坏了很难查"的地方 —— 比如并发写 JSON 会不会丢更新、中文搜"闭包"能不能命中、代码块行数标记对不对、评论渲染会不会被 `<img onerror>` 穿过去、订阅满员时会不会把新人挤进来、默认口令改完之后标记有没有清掉。
 
 最后那个 `css-tokens` 是纯静态检查：扫全部源码 CSS 里的 `var(--x)`，核对每个变量是不是真的有定义。**CSS 自定义属性拼错不会报错，只会静默变成 `0`** —— 这个项目就踩过一次（`--sp-5` 漏定义，评论表单的 `padding` 直接归零）。由 JS 在运行时写进 inline style 的变量（shiki 双主题、封面渐变、评论头像色相）在白名单里，不算缺失。
 
@@ -451,7 +451,7 @@ npm start -- -p 3055           # 或 node node_modules/next/dist/bin/next start 
 
 ## 8. git 与 CI
 
-仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`），只是**还没有 remote**。VSCode 左侧的「源代码管理」面板可以直接用，也可以在终端敲：
+仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`）。VSCode 左侧的「源代码管理」面板可以直接用，也可以在终端敲：
 
 ```powershell
 git status                      # 改了什么
@@ -460,15 +460,16 @@ git commit -m "feat: xxx"
 git log --oneline -5            # 看最近几次
 ```
 
-**想让 CI 跑起来**，只需一次：
+**换成你自己的仓库**（模板自带 `origin` 指向模板作者，先摘掉）：
 
 ```powershell
-# 先在 GitHub 网页上建一个空仓库（不勾 README / .gitignore / LICENSE）
-git remote add origin https://github.com/your-github-name/<仓库名>.git
+git remote remove origin
+# 在 GitHub 网页上建一个空仓库（不勾 README / .gitignore / LICENSE）
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
 ```
 
-推上去之后打开仓库的 **Actions** 页，会看到两个 job：`quality`（lint → typecheck → test → build）与 `e2e`（装 Chromium → build → 53 条）。第一次推要等 3–5 分钟。
+推上去之后打开仓库的 **Actions** 页，会看到两个 job：`quality`（lint → typecheck → test → build，约 1 分钟）与 `e2e`（装 Chromium → build → 53 条，约 2 分钟）。想真跑那 4 条 CSRF 用例，在仓库 Settings → Secrets 里加 `LUMEN_TEST_PASSWORD`（值为你的后台密码）。
 
 | 现象 | 原因 |
 | --- | --- |

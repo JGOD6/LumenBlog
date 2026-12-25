@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AdminNav } from '@/components/admin/AdminNav';
 import { LogoutButton } from '@/components/admin/LogoutButton';
-import { getSession } from '@/lib/auth';
+import { DEFAULT_ADMIN_PASSWORD, getSession, usingDefaultPassword } from '@/lib/auth';
 import { getSite } from '@/lib/settings';
 import styles from './admin.module.css';
 
@@ -68,7 +68,18 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </aside>
 
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        {usingDefaultPassword() ? (
+          <div className={styles.defaultWarning} role="status">
+            <span>
+              这个实例仍在使用模板默认密码 <code>{DEFAULT_ADMIN_PASSWORD}</code>，任何知道它的人都能进后台。
+              上线前请立刻修改。
+            </span>
+            <Link href="/admin/settings">去改密码 →</Link>
+          </div>
+        ) : null}
+        {children}
+      </main>
     </div>
   );
 }

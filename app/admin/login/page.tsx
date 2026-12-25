@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AuthForm } from '@/components/admin/AuthForm';
-import { getSession, isInitialized } from '@/lib/auth';
+import { DEFAULT_ADMIN_PASSWORD, getSession, isInitialized } from '@/lib/auth';
 import { getSite } from '@/lib/settings';
 import styles from './login.module.css';
 
@@ -48,7 +48,12 @@ export default async function AdminLoginPage({ searchParams }: LoginPageProps) {
         </aside>
 
         <div className={styles.panel}>
-          <AuthForm initialized={isInitialized()} nextPath={nextPath} />
+          <AuthForm
+            initialized={isInitialized()}
+            nextPath={nextPath}
+            // 只有"全新实例 + 没设 LUMEN_ADMIN_PASSWORD"才会真的用默认口令播种
+            defaultPasswordHint={process.env.LUMEN_ADMIN_PASSWORD ? null : DEFAULT_ADMIN_PASSWORD}
+          />
         </div>
       </div>
     </main>

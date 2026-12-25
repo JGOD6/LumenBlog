@@ -33,7 +33,25 @@ export interface AdminRecord {
   passwordHash: string;
   createdAt: string;
   updatedAt: string;
+  /**
+   * 是否仍在使用模板的默认口令。只在"自动播种"时置 true，
+   * 改过一次密码就变 false。后台靠它决定要不要挂那条红色提醒。
+   */
+  isDefaultPassword?: boolean;
 }
+
+/**
+ * 模板的默认管理员口令（docs/09 §2）。
+ *
+ * 为什么默认口令是写死在代码里的：这是一个**教学模板**，clone 下来、
+ * `npm run dev`、打开 `/admin`，用这串口令就能进去看后台长什么样，
+ * 不需要先走一遍"设置密码"。代价是任何忘了改口令的公开部署都等于没有门锁，
+ * 所以：① 首次用默认口令登录后，后台顶部会常驻一条警告；
+ * ② 改密码后标记自动清除；③ 想彻底关掉这个行为，设 `LUMEN_DISABLE_DEFAULT_PASSWORD=1`
+ * 或直接给 `LUMEN_ADMIN_PASSWORD` 指定自己的初始口令。
+ */
+export const DEFAULT_ADMIN_PASSWORD = 'lumen-2026';
+export const DEFAULT_ADMIN_USERNAME = 'admin';
 
 export interface Session {
   username: string;
@@ -104,7 +122,11 @@ export function isInitialized(): boolean {
   return readAdmin() !== null;
 }
 
-export function createAdmin(password: string, username = 'admin'): Promise<AdminRecord> {
+export function createAdmin(
+  password: string,
+  username = DEFAULT_ADMIN_USERNAME,
+  options: { isDefaultPassword?: boolean } = {},
+): Promise<AdminRecord> {
   return withLock(ADMIN_FILE, () => {
     if (readAdmin()) throw new Error('管理员已存在，不能重复初始化');
     const now = new Date().toISOString();
@@ -113,10 +135,41 @@ export function createAdmin(password: string, username = 'admin'): Promise<Admin
       passwordHash: hashPassword(password),
       createdAt: now,
       updatedAt: now,
+      isDefaultPassword: options.isDefaultPassword === true,
     };
     writeJson(ADMIN_FILE, record);
     return record;
   });
+}
+
+/**
+ * 首次访问时"播种"管理员：`data/admin.json` 不存在就用默认口令建一个。
+ *
+ * 三档优先级：
+ * 1. 已经存在 → 原样返回，不动它；
+ * 2. `LUMEN_DISABLE_DEFAULT_PASSWORD=1` → 返回 null，登录接口会提示"请先初始化"
+ *    （想保留"自己设第一个密码"的流程就走这条）；
+ * 3. `LUMEN_ADMIN_PASSWORD` 有值 → 用它当初始密码，且**不**标记为默认口令；
+ *    否则用 `DEFAULT_ADMIN_PASSWORD`，并打上标记，让后台挂警告。
+ */
+export async function ensureAdminSeeded(): Promise<AdminRecord | null> {
+  const existing = readAdmin();
+  if (existing) return existing;
+  if (process.env.LUMEN_DISABLE_DEFAULT_PASSWORD === '1') return null;
+
+  const fromEnv = process.env.LUMEN_ADMIN_PASSWORD?.trim();
+  const password = fromEnv || DEFAULT_ADMIN_PASSWORD;
+  try {
+    return await createAdmin(password, DEFAULT_ADMIN_USERNAME, { isDefaultPassword: !fromEnv });
+  } catch {
+    // 并发下另一个请求刚建好，读它就行；读不到才认为是真失败
+    return readAdmin();
+  }
+}
+
+/** 后台用来决定要不要显示"还在用默认密码"的警告 */
+export function usingDefaultPassword(): boolean {
+  return readAdmin()?.isDefaultPassword === true;
 }
 
 export function updatePassword(password: string): Promise<void> {
@@ -127,6 +180,7 @@ export function updatePassword(password: string): Promise<void> {
       ...current,
       passwordHash: hashPassword(password),
       updatedAt: new Date().toISOString(),
+      isDefaultPassword: false,
     });
   });
 }

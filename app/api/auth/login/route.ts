@@ -2,10 +2,9 @@ import { BodyError, bodyErrorResponse, fail, ok, readJsonBody } from '@/lib/api'
 import {
   applySessionCookies,
   clientKey,
-  isInitialized,
+  ensureAdminSeeded,
   issueSession,
   rateLimitStatus,
-  readAdmin,
   recordFailure,
   recordSuccess,
   verifyPassword,
@@ -16,10 +15,14 @@ import {
  * 1. 「未初始化」和「密码错」的提示必须区分开，否则首启用户会以为是自己记错了密码；
  * 2. 用户不存在与密码错误返回同一句文案，不给撞库者探路的信息；
  * 3. 失败计数按 IP 计，锁定时返回 429 + Retry-After（docs/04 §0.3）。
+ *
+ * 模板化之后多了一步：`data/admin.json` 不存在时会先用默认口令播种（docs/09 §2），
+ * 所以新 clone 的实例第一次登录输的就是 README 里那串默认密码。
  */
 export async function POST(request: Request) {
   try {
-    if (!isInitialized()) {
+    const admin = await ensureAdminSeeded();
+    if (!admin) {
       return fail('CONFLICT', '还没有设置管理密码，请先完成初始化');
     }
 
@@ -35,8 +38,7 @@ export async function POST(request: Request) {
     const password = body.password ?? '';
     if (!password) throw new BodyError('BAD_REQUEST', '请输入密码', { password: '必填' });
 
-    const admin = readAdmin();
-    if (!admin || !verifyPassword(password, admin.passwordHash)) {
+    if (!verifyPassword(password, admin.passwordHash)) {
       const after = recordFailure(key);
       if (after.blocked) {
         return fail('RATE_LIMITED', `密码连续错误，已锁定 ${after.retryAfterSec} 秒`, {

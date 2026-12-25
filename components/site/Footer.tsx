@@ -41,14 +41,19 @@ export function Footer({ site }: { site: SiteView }) {
             <li>
               <a href={site.social.rss}>RSS 订阅</a>
             </li>
-            <li>
-              <a href={`mailto:${site.social.email}`}>写邮件</a>
-            </li>
-            <li>
-              <a href={site.social.github} rel="noreferrer noopener" target="_blank">
-                GitHub
-              </a>
-            </li>
+            {/* 模板默认把邮箱与 GitHub 留空：没填就不渲染，避免出现 mailto: 空链接 */}
+            {site.social.email ? (
+              <li>
+                <a href={`mailto:${site.social.email}`}>写邮件</a>
+              </li>
+            ) : null}
+            {site.social.github ? (
+              <li>
+                <a href={site.social.github} rel="noreferrer noopener" target="_blank">
+                  GitHub
+                </a>
+              </li>
+            ) : null}
           </ul>
         </div>
       </div>

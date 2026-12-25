@@ -405,8 +405,8 @@ double opt-in 的确认/退订链路。要做时新增 `confirmToken / confirmed
 
 | 接口 | 方法 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
-| `/api/auth/setup` | POST | 公开（仅未初始化时） | 首次设置管理密码，写 `data/admin.json` 与 `data/.secret` |
-| `/api/auth/login` | POST | 公开 | 字段 `password`、`remember`；失败 5 次锁 5 分钟 |
+| `/api/auth/setup` | POST | 公开（仅未初始化时） | 自定义第一个管理密码，写 `data/admin.json` 与 `data/.secret`。**模板默认走"登录即自动播种"**，所以这个接口通常用不到；想保留"首次访问自己设密码"的流程，设 `LUMEN_DISABLE_DEFAULT_PASSWORD=1` |
+| `/api/auth/login` | POST | 公开 | 字段 `password`、`remember`；失败 5 次锁 5 分钟；**`data/admin.json` 不存在时先用 `LUMEN_ADMIN_PASSWORD` 或默认口令 `lumen-2026` 播种**（`lib/auth.ts` 的 `ensureAdminSeeded`），播种的默认口令会在 `admin.json` 里留 `isDefaultPassword: true`，后台据此挂改密警告 |
 | `/api/auth/logout` | POST | 需 CSRF | 清 Cookie |
 | `/api/auth/session` | GET | 公开 | `{ initialized, authenticated, username }` |
 | `/api/auth/password` | POST | 已登录 + CSRF | 字段 `currentPassword`、`newPassword` |

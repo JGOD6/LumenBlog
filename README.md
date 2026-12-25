@@ -1,8 +1,16 @@
 # Lumen · 流明
 
-> 一个给自己写的个人技术博客：Markdown 是内容，文件是数据库，好看是必要条件。
+> 一个可以直接拿去用的个人技术博客模板：Markdown 是内容，文件是数据库，好看是必要条件。
 
-**当前阶段**：✅ M0 + M1 + M2 + M3 + M4 已全部交付（可运行站点 + 完整后台 + 互动闭环 + 页脚入口 + 五个质量补丁 + 测试与无障碍）；**181 例单测 + 53 条 E2E（smoke 10 + 接口集成 34 + PWA 5 + axe 无障碍 4）全绿，PWA 可安装、断网能读已看过的文章**；🚧 M5 打磨 6 项任务全部动过（4 完成 / 2 部分，剩动态 OG 图）；**站点身份已定、仓库已 `git init` 并首次提交、CI 配置就位（未推远端实跑）**。**逐条差距与下一步建议见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。**
+**这是什么**：单作者、自托管、零外部依赖的完整博客系统 —— 读者侧 23 个页面、后台 9 个页面、17 个接口，自带评论审核、邮件订阅、全文搜索、PWA 离线阅读。**不需要数据库、不需要对象存储、不需要任何第三方服务**，`npm ci` 之后就能跑。
+
+**给谁用**：想有一个自己的技术博客、又不想把内容交给平台的人；想读一个真实体量的 Next.js 项目怎么从需求写到上线的人。
+
+**完成度**：✅ M0–M4 全部交付，M5 打磨 6 项（4 完成 / 2 部分）；**193 例单测 + 53 条 E2E（smoke 10 / 接口 34 / PWA 5 / axe 4）全绿**，CI 双 job 在 GitHub Actions 上实跑通过。逐条差距见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。
+
+> **默认后台密码：`lumen-2026`** ｜ 入口：前台页脚右下角「管理后台 ↗」或 `/admin`
+> 首次登录后请立刻到「站点设置 → 账号安全」改掉（后台顶部会一直挂红色提醒直到你改）。
+> 不想用默认口令：设环境变量 `LUMEN_ADMIN_PASSWORD=你的密码`，或 `LUMEN_DISABLE_DEFAULT_PASSWORD=1` 退回"首次访问自己设密码"。细节见 [docs/09 §2](docs/09-模板使用与部署接入手册.md)。
 
 ---
 
@@ -24,7 +32,7 @@
 | 主题 | 浅色 / 深色 / 跟随系统，内联脚本防闪烁 |
 | **PWA** | 可装到桌面 / 手机主屏（manifest 复用站点名 + 三个快捷方式）；**断网可读已经打开过的文章**，没访问过的页面落到离线兜底页；`/api` 与 `/admin` 明确不进缓存 |
 | 草稿隔离 | `status: draft` 的文章在站点上等于不存在（路由 404、不进索引与订阅） |
-| **后台 `/admin`** | 首次进入引导设密码；仪表盘统计；文章三栏编辑器（实时预览、13 个工具栏按钮、快捷键、本地暂存恢复）；媒体上传与媒体库；**评论审核台**（四状态页签 + 多选批量通过/拒绝/删除，删除级联带走回复，留言板同台审核）；**订阅者列表 + 一键导出 CSV**；站点文案设置；保存后前台立刻可见 |
+| **后台 `/admin`** | 用默认密码直接进；仪表盘统计；文章三栏编辑器（实时预览、13 个工具栏按钮、快捷键、本地暂存恢复）；媒体上传与媒体库；**评论审核台**（四状态页签 + 多选批量通过/拒绝/删除，删除级联带走回复，留言板同台审核）；**订阅者列表 + 一键导出 CSV**；站点文案设置与**改密码**；保存后前台立刻可见 |
 | **后台入口** | 前台**页脚右下角**「管理后台 ↗」：本机访问直接显示，其它域名只有已登录才显示（客户端判定，不影响静态渲染） |
 
 <details>
@@ -77,11 +85,13 @@
 
 ## 这是什么
 
-Lumen 是一个**单作者、自托管、零外部依赖**的博客系统。它同时解决三件事：
+Lumen 是一个**单作者、自托管、零外部依赖**的博客系统，也当作一份可运行的 Next.js 教材。它同时解决三件事：
 
 1. **写作不折腾**——写 `.md` 文件即可发布；后台也能写，带实时预览与自动保存。
 2. **读着舒服**——纸感排版、衬线标题、暗色模式、目录跟随、代码一键复制、中文全文搜索。
 3. **数据是自己的**——全部内容是可读文件，`git clone` + `npm ci` 就能在另一台机器原样跑起来，备份就是拷目录。
+
+**模板化约定**：代码里不含任何真实个人信息（作者名、邮箱、GitHub 全部留空或占位），后台用默认口令即可体验，域名与托管不绑定任何服务商 —— 怎么接见 [docs/09](docs/09-模板使用与部署接入手册.md)。
 
 ## 文档索引
 
@@ -89,12 +99,13 @@ Lumen 是一个**单作者、自托管、零外部依赖**的博客系统。它�
 | --- | --- | --- |
 | [`docs/01-软件需求规格说明书.md`](docs/01-软件需求规格说明书.md) | 范围、角色、70+ 条功能需求（含优先级与验收标准）、视觉设计规范、非功能需求、验收与度量 | 所有人 |
 | [`docs/02-架构设计.md`](docs/02-架构设计.md) | C4 视图、技术选型、目录结构、内容管线、数据模型、安全、性能、测试、部署、风险 | 开发 |
-| [`docs/03-架构决策记录.md`](docs/03-架构决策记录.md) | 21 条关键决策的备选方案、取舍与回滚成本 | 开发 / 复盘 |
+| [`docs/03-架构决策记录.md`](docs/03-架构决策记录.md) | 关键决策的备选方案、取舍与回滚成本 | 开发 / 复盘 |
 | [`docs/04-API接口规范.md`](docs/04-API接口规范.md) | 全部接口的请求/响应、错误码、鉴权、限流 | 开发 / 对接 |
 | [`docs/05-开发路线图.md`](docs/05-开发路线图.md) | M0–M5 里程碑（含 M3.1 / M3.2 / M3.3 三步）、交付文件清单、每步验收 | 开发 |
 | [`docs/06-VSCode本地开发与调试.md`](docs/06-VSCode本地开发与调试.md) | 装 Node、跑 dev、断点调试（含 Next 双进程的坑）、停服与端口占用、跑单测与 E2E 与 axe | 开发 |
-| [`docs/07-后台使用说明.md`](docs/07-后台使用说明.md) | 初始化密码、从页脚进后台、写文章全流程、快捷键、Markdown 支持范围、媒体库、**评论审核台（含留言板）**、**订阅者与 CSV 导出**、站点设置、数据在哪、安全边界、常见问题 | 站长（写文章的人） |
-| [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md) | **什么已交付、什么没做（9 条未实现 FR + 10 条部分实现）、技术债、下一步建议** | 想看进度 / 准备继续开发的人 |
+| [`docs/07-后台使用说明.md`](docs/07-后台使用说明.md) | 登录（默认密码）、写文章全流程、快捷键、Markdown 支持范围、媒体库、**评论审核台（含留言板）**、**订阅者与 CSV 导出**、站点设置与改密码、数据在哪、安全边界、常见问题 | 站长（写文章的人） |
+| [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md) | **什么已交付、什么没做、技术债、下一步建议** | 想看进度 / 准备继续开发的人 |
+| [`docs/09-模板使用与部署接入手册.md`](docs/09-模板使用与部署接入手册.md) | **把这个模板变成你的站**：默认密码与账号安全、要改的 5 处身份、域名与托管四种接入路线（含可粘贴配置）、上线验收清单、备份与升级 | 想部署的人 |
 
 ## 技术栈（一句话版）
 
@@ -118,32 +129,34 @@ Next.js App Router + React 19 + TypeScript(strict) + 原生 CSS（CSS 变量设�
 # 若 PowerShell 报「禁止运行脚本」→ 用 npm.cmd 代替 npm，或 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 # 依赖安装已固定镜像源（.npmrc）
 npm ci
+Copy-Item .env.example .env.local   # 可选：里面解释了三组环境变量
 npm run dev        # http://localhost:3000
 
 npm run build; npm start     # 生产
 npm run lint                 # ESLint（next/core-web-vitals + typescript）
 npm run typecheck            # tsc --noEmit
-npm run test                 # Vitest 单元测试（181 例，约 1.8s）
-npm run test:e2e             # Playwright 端到端（53 条：smoke 10 + 接口集成 34 + PWA 5 + axe 4；需先 build，自动用 3055 端口）
+npm run test                 # Vitest 单元测试（193 例，约 1.8s）
+npm run test:e2e             # Playwright 端到端（53 条；需先 build，自动用 3055 端口）
 npm run check                # lint + typecheck + test + build 四连
 npm run backup               # content/ + data/ 打包成 backups/lumen-*.zip（零依赖，排除 .secret）
 npm run new -- "文章标题"     # 新建一篇草稿 md
 npm run icons                # 从 app/icon.svg 重出 PWA / iOS 四张图标（改 favicon 后跑一次）
 ```
 
-**版本库与 CI**：仓库已经推到 GitHub —— **<https://github.com/your-github-name/LumenBlog>**（`main` 分支）。日常只需推代码：
+**第一次打开**：`http://localhost:3000/admin`（或点前台**页脚右下角**的「管理后台 ↗」），输入默认密码 `lumen-2026` → 「站点设置」改密码与站名 → 「文章」写第一篇。详见 [docs/07-后台使用说明.md](docs/07-后台使用说明.md)。
+
+**想把这套代码变成自己的仓库**：
 
 ```powershell
-git add -A
-git commit -m "feat: xxx"
-git push                       # remote 已配好，见 git remote -v
+# 在 GitHub 建一个空仓库（不要勾 README / .gitignore），然后
+git remote remove origin            # 去掉模板原本的 remote
+git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git add -A; git commit -m "init: 从 Lumen 模板开始"; git push -u origin main
 ```
 
-推上去之后，`.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 53 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`，不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
+推上去后 `.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 53 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`（值 = 你改过的后台密码，或默认的 `lumen-2026`），不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
 
 写一篇新文章的完整流程：`npm run new -- "标题"` → 编辑 `content/posts/*.md` → frontmatter 里把 `status: draft` 改成 `published` → 刷新页面。开发模式下改文件即时生效。
-
-不想开编辑器也行：打开 `http://localhost:3000/admin`（或点前台**页脚右下角**的「管理后台 ↗」，本机访问时才会显示），第一次会让你**设置管理密码**（≥10 位含字母数字），之后就能在浏览器里写、传图、改站点文案。详见 [docs/07-后台使用说明.md](docs/07-后台使用说明.md)。
 
 在 VSCode 里怎么跑、怎么打断点、怎么停（含 `.vscode/` 配置与 Next 双进程调试的坑）：见 [docs/06-VSCode本地开发与调试.md](docs/06-VSCode本地开发与调试.md)。
 
@@ -158,8 +171,8 @@ content/      文章与独立页面（Markdown，文件即真相）
 data/         运行期数据（管理口令、会话密钥、上传图、回收站、设置、重定向表、浏览量、反应、评论与留言、订阅名单；已 gitignore）
 public/       sw.js（Service Worker）、icons/（PWA 与 iOS 图标）
 scripts/      新建文章、全站备份（content/ + data/）、PWA 图标生成
-tests/        unit/（Vitest 11 文件 181 例）、e2e/（Playwright smoke 10 + api 34 + pwa 5 + a11y 4）
-docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说明 / 现状与待办 / 截图
+tests/        unit/（Vitest 12 文件 193 例）、e2e/（Playwright smoke 10 + api 34 + pwa 5 + a11y 4）
+docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说明 / 现状与待办 / **模板与部署接入** / 截图
 .vscode/      调试配置（launch/tasks/settings，F5 即用）
 ```
 
@@ -179,7 +192,7 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - [x] M3.1 互动第一步（单测扩到 95 例，两个 API + 两个客户端组件 + 仪表盘访问统计）
 - [x] M3.2 评论闭环（评论 API + 反垃圾 + 审核台 + 评论区，单测 142 例 / E2E 6 条）
 - [x] M3.3 留言板与订阅（`/guestbook`、`/api/subscribe`、`/admin/subscribers`、4 条 axe 无障碍扫描；单测 167 例 / E2E 14 条（当日随后扩到 48 条））
-- [ ] M5 打磨与交付（已做：`new-post` / `backup` / `gen-icons` 脚本、四道质量闸、测试、**axe 无障碍清零**、**接口集成测试 34 条**、**PWA（manifest + SW + 离线页）**、**CI 配置（`.github/workflows/ci.yml`，未推远端实跑）**；未做：动态 OG / Docker / 内链检查 / 灯箱）
+- [ ] M5 打磨与交付（已做：`new-post` / `backup` / `gen-icons` 脚本、四道质量闸、测试、**axe 无障碍清零**、**接口集成测试 34 条**、**PWA（manifest + SW + 离线页）**、**CI 双 job 远端实跑通过**、**模板化（默认口令 + 去个人信息 + docs/09 部署手册）**；未做：动态 OG / Docker / 内链检查 / 灯箱）
 
 ## 已知边界
 
@@ -190,10 +203,11 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - **评论与留言只支持一级回复**（顶层 + 回复），更深的会被压成顶层；渲染只支持粗体/斜体/行内代码/链接/换行，引用块、列表、图片、表格一律当纯文本（安全设计，见 ADR-019）。**留言板与评论区共用一张表、一个接口、一个审核台**，靠保留 slug `__guestbook__` 区分（ADR-020）。**友链页、阅读历史、灯箱、Mermaid 未做**。
 - **订阅只收集、不发信**：`/api/subscribe` 只把邮箱落进 `data/subscribers.json`（小写归一、全表唯一、上限 5000），没有 double opt-in，也不接 SMTP —— 导出 CSV 后**第一封邮件必须是"确认订阅"**，否则可能被判垃圾邮件（ADR-021）。同地址重复提交返回"已在名单里"，退订只改状态不删行。
 - 浏览量的 **UV 依赖匿名 Cookie**：读者清 Cookie / 换设备即算新访客（UV 偏高）；禁用 Cookie 的浏览器每次点击都算新访客（靠限流与 5000 上限兜底）。**单篇 PV 不在前台显示**（文章页是 SSG，嵌计数会变动态渲染），只在后台仪表盘可见。
-- 自动化测试覆盖**单元（`lib/` 纯逻辑 181 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍**，共 **53 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖）。**CI 配置已写好**（`.github/workflows/ci.yml`，`quality` + `e2e` 两个 job），但仓库还没推 GitHub，**一行都还没实跑过**。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**（只代表这 4 页没有 critical/serious 级自动可检出问题）。
+- **自动化测试**覆盖**单元（`lib/` 纯逻辑 193 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍**，共 **53 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖）。CI 双 job 已在 GitHub Actions 上实跑通过（`quality` 55s / `e2e` 82s），但 CI 上没有 `data/admin.json`，所以带口令的用例会被 skip —— 完整回归要在本机跑。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**。
 - **Lighthouse / LCP / 首屏 JS 体积都未实测**，`docs/01` §6.1 的性能预算是目标值，不是测量值。
 - `npm run backup` 打包 `content/` + `data/`，但**不含 `data/.secret`**（恢复后需重新登录一次）。
 - **评论与订阅限流按 IP**：本地或反代不透传 `x-forwarded-for` 时，所有人共用一个窗口（评论 5 条 / 订阅 3 次，各 10 分钟）；NAT 后的读者也会共享额度。限流窗口存在**进程内存**里，重启即清零。
-- **站点身份已落地**：名称 `Lumen · 流明`、作者 `your-github-name`、邮箱 `you@example.com`、GitHub `github.com/your-github-name`（`data/settings.json` 与 `lib/site.ts` 的出厂默认值一致，后台「站点设置」可改）。**仍欠**：`site.url` 还是 `http://localhost:3000`（canonical / RSS / sitemap / JSON-LD 都用它，上线前必须换真域名），`footer.icp` 为空。
+- **模板默认口令 `lumen-2026` 只适合本地体验**：部署到公网前必须改（后台会挂警告条直到你改）；也可以一开始就用 `LUMEN_ADMIN_PASSWORD` 指定。改密码不会让已签发的旧会话立即失效（会话是 30 天签名 Cookie）。
+- **`site.url` 默认 `http://localhost:3000`**：canonical / RSS / sitemap / `og:url` / JSON-LD 都用它。接域名时改 `NEXT_PUBLIC_SITE_URL` 或后台「站点地址」，否则搜索引擎收录的是一堆 localhost。`footer.icp` 默认留空（境外托管不需要）。
 - **PWA 只做"读"，不做"写"**：断网时评论 / 订阅 / 审核直接失败（不排队重发，避免"以为提交了其实没有"）；`/api` 与 `/admin` 明确不进缓存；页面缓存没有 TTL，只在再次访问且网络成功时刷新 —— 一篇文章被删后，读者离线仍可能看到缓存副本。改 `public/sw.js` 的缓存策略时**必须同步改 `VERSION`**，否则老读者会一直用旧策略。SW 只在 production 注册（`next dev` 下不生效）。
 - `next dev` 左下角的红色 `1 Issue` 是 Next 15 dev overlay 的 inspector 噪音（生产模式 error 为 0 条），见 `docs/06` 第 4 节第 5 条。

@@ -59,21 +59,25 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.rules {
-  display: flex;
-  gap: var(--sp-3);
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.76rem;
-  color: var(--text-faint);
+/* 首次运行时的默认口令提示：要显眼到不可能被忽略，但不至于像报错 */
+.firstRun {
+  padding: 0.7em 0.9em;
+  border-radius: var(--r-md);
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--text-muted);
 }
 
-.rules li::before {
-  content: '·';
-  margin-right: 4px;
+.firstRun code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  background: var(--bg-inset);
   color: var(--accent);
+  font-weight: 600;
 }
 
 .checkbox {
