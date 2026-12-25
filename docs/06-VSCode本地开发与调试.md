@@ -448,3 +448,34 @@ npm start -- -p 3055           # 或 node node_modules/next/dist/bin/next start 
 **改缓存策略之后**：`public/sw.js` 顶部的 `VERSION` 必须跟着改（`v1` → `v2`），否则老缓存清不掉、读者会一直走旧策略。改完 `npm run build`，再在 Application 面板点 **Update**（或 Clear site data）重测。
 
 **图标**：`app/icon.svg` 改了 favicon 后跑 `npm run icons`，会把 `public/icons/` 下四张 PNG 一起重出（192 / 512 / maskable-512 / apple-touch-180）。不跑的话浏览器标签换了、手机主屏还是旧图标。
+
+## 8. git 与 CI
+
+仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`），只是**还没有 remote**。VSCode 左侧的「源代码管理」面板可以直接用，也可以在终端敲：
+
+```powershell
+git status                      # 改了什么
+git add -A
+git commit -m "feat: xxx"
+git log --oneline -5            # 看最近几次
+```
+
+**想让 CI 跑起来**，只需一次：
+
+```powershell
+# 先在 GitHub 网页上建一个空仓库（不勾 README / .gitignore / LICENSE）
+git remote add origin https://github.com/your-github-name/<仓库名>.git
+git push -u origin main
+```
+
+推上去之后打开仓库的 **Actions** 页，会看到两个 job：`quality`（lint → typecheck → test → build）与 `e2e`（装 Chromium → build → 53 条）。第一次推要等 3–5 分钟。
+
+| 现象 | 原因 |
+| --- | --- |
+| `e2e` job 里 4 条 CSRF 显示 skipped | 正常：`LUMEN_TEST_PASSWORD` 没配。要跑它们得在仓库 Settings → Secrets 里加，但还需要有 `data/admin.json`，而 `data/` 不进库 |
+| `e2e` 全绿但本地跑不过 | 本地 `channel: 'chrome'` 用的是你机器上的 Chrome，CI 用的是自带 Chromium。版本不同偶尔有差异 |
+| push 被拒（`rejected`） | 远端有 CI 不知道的提交，先 `git pull --rebase` 再推 |
+
+**别把 `data/` 提交上去**：里面是管理员口令哈希、会话密钥、上传的图片和评论。`.gitignore` 已经拦住，但如果你用了 `git add -f` 强加进去，删掉也还在历史里 —— 那就要清历史，比重新建库更麻烦。
+
+**这台机器上的代理/凭据**：`git push` 时如果弹窗要账号密码，GitHub 早已不接受密码，得用 **Personal Access Token**（Settings → Developer settings → Tokens，勾 `repo`）当密码；或者先装 `gh` 并 `gh auth login` 一次，之后就不用再输。

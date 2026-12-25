@@ -2,7 +2,7 @@
 
 > 一个给自己写的个人技术博客：Markdown 是内容，文件是数据库，好看是必要条件。
 
-**当前阶段**：✅ M0 + M1 + M2 + M3 + M4 已全部交付（可运行站点 + 完整后台 + 互动闭环 + 页脚入口 + 五个质量补丁 + 测试与无障碍）；**181 例单测 + 53 条 E2E（smoke 10 + 接口集成 34 + PWA 5 + axe 无障碍 4）全绿，PWA 可安装、断网能读已看过的文章**；🚧 M5 打磨 6 项任务全部动过（4 完成 / 2 部分，剩动态 OG 图与 CI）。**逐条差距与下一步建议见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。**
+**当前阶段**：✅ M0 + M1 + M2 + M3 + M4 已全部交付（可运行站点 + 完整后台 + 互动闭环 + 页脚入口 + 五个质量补丁 + 测试与无障碍）；**181 例单测 + 53 条 E2E（smoke 10 + 接口集成 34 + PWA 5 + axe 无障碍 4）全绿，PWA 可安装、断网能读已看过的文章**；🚧 M5 打磨 6 项任务全部动过（4 完成 / 2 部分，剩动态 OG 图）；**站点身份已定、仓库已 `git init` 并首次提交、CI 配置就位（未推远端实跑）**。**逐条差距与下一步建议见 [`docs/08-项目现状与待办.md`](docs/08-项目现状与待办.md)。**
 
 ---
 
@@ -131,6 +131,16 @@ npm run new -- "文章标题"     # 新建一篇草稿 md
 npm run icons                # 从 app/icon.svg 重出 PWA / iOS 四张图标（改 favicon 后跑一次）
 ```
 
+**版本库与 CI**：仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`），但**还没有 remote**。想挂到 GitHub：
+
+```powershell
+# 先在 GitHub 上建一个空仓库（不要勾选初始化 README / .gitignore / LICENSE）
+git remote add origin https://github.com/your-github-name/<仓库名>.git
+git push -u origin main
+```
+
+推上去之后，`.github/workflows/ci.yml` 会自动跑两个 job：`quality`（lint → typecheck → test → build）和 `e2e`（装 Chromium → build → 53 条 E2E）。`e2e` 里那 4 条 CSRF 用例需要仓库 secret `LUMEN_TEST_PASSWORD`，不配就自动 skip。注意 **`data/` 不进仓库**，所以 CI 上跑不出"登录后审核"这类正例 —— 那是本机才有实例状态。
+
 写一篇新文章的完整流程：`npm run new -- "标题"` → 编辑 `content/posts/*.md` → frontmatter 里把 `status: draft` 改成 `published` → 刷新页面。开发模式下改文件即时生效。
 
 不想开编辑器也行：打开 `http://localhost:3000/admin`（或点前台**页脚右下角**的「管理后台 ↗」，本机访问时才会显示），第一次会让你**设置管理密码**（≥10 位含字母数字），之后就能在浏览器里写、传图、改站点文案。详见 [docs/07-后台使用说明.md](docs/07-后台使用说明.md)。
@@ -169,7 +179,7 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - [x] M3.1 互动第一步（单测扩到 95 例，两个 API + 两个客户端组件 + 仪表盘访问统计）
 - [x] M3.2 评论闭环（评论 API + 反垃圾 + 审核台 + 评论区，单测 142 例 / E2E 6 条）
 - [x] M3.3 留言板与订阅（`/guestbook`、`/api/subscribe`、`/admin/subscribers`、4 条 axe 无障碍扫描；单测 167 例 / E2E 14 条（当日随后扩到 48 条））
-- [ ] M5 打磨与交付（已做：`new-post` / `backup` / `gen-icons` 脚本、四道质量闸、测试、**axe 无障碍清零**、**接口集成测试 34 条**、**PWA（manifest + SW + 离线页）**；未做：动态 OG / Docker / 内链检查 / 灯箱）
+- [ ] M5 打磨与交付（已做：`new-post` / `backup` / `gen-icons` 脚本、四道质量闸、测试、**axe 无障碍清零**、**接口集成测试 34 条**、**PWA（manifest + SW + 离线页）**、**CI 配置（`.github/workflows/ci.yml`，未推远端实跑）**；未做：动态 OG / Docker / 内链检查 / 灯箱）
 
 ## 已知边界
 
@@ -180,10 +190,10 @@ docs/         需求 / 架构 / ADR / API / 路线图 / 开发调试 / 后台说
 - **评论与留言只支持一级回复**（顶层 + 回复），更深的会被压成顶层；渲染只支持粗体/斜体/行内代码/链接/换行，引用块、列表、图片、表格一律当纯文本（安全设计，见 ADR-019）。**留言板与评论区共用一张表、一个接口、一个审核台**，靠保留 slug `__guestbook__` 区分（ADR-020）。**友链页、阅读历史、灯箱、Mermaid 未做**。
 - **订阅只收集、不发信**：`/api/subscribe` 只把邮箱落进 `data/subscribers.json`（小写归一、全表唯一、上限 5000），没有 double opt-in，也不接 SMTP —— 导出 CSV 后**第一封邮件必须是"确认订阅"**，否则可能被判垃圾邮件（ADR-021）。同地址重复提交返回"已在名单里"，退订只改状态不删行。
 - 浏览量的 **UV 依赖匿名 Cookie**：读者清 Cookie / 换设备即算新访客（UV 偏高）；禁用 Cookie 的浏览器每次点击都算新访客（靠限流与 5000 上限兜底）。**单篇 PV 不在前台显示**（文章页是 SSG，嵌计数会变动态渲染），只在后台仪表盘可见。
-- 自动化测试覆盖**单元（`lib/` 纯逻辑 181 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍**，共 **53 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖），也没有 CI。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**（只代表这 4 页没有 critical/serious 级自动可检出问题）。
+- 自动化测试覆盖**单元（`lib/` 纯逻辑 181 例）+ 读者侧 10 条 smoke + 接口层 34 条集成（守卫 / CSRF / 限流 / 校验 / 不泄露）+ 4 条 axe 无障碍**，共 **53 条 E2E**（含 PWA 5 条）；**仍未自动化的是后台编辑器"写一篇并发布"**（审核链路已覆盖）。**CI 配置已写好**（`.github/workflows/ci.yml`，`quality` + `e2e` 两个 job），但仓库还没推 GitHub，**一行都还没实跑过**。axe 只扫了 4 个页面，**不等于 WCAG 2.1 AA 合规**（只代表这 4 页没有 critical/serious 级自动可检出问题）。
 - **Lighthouse / LCP / 首屏 JS 体积都未实测**，`docs/01` §6.1 的性能预算是目标值，不是测量值。
 - `npm run backup` 打包 `content/` + `data/`，但**不含 `data/.secret`**（恢复后需重新登录一次）。
 - **评论与订阅限流按 IP**：本地或反代不透传 `x-forwarded-for` 时，所有人共用一个窗口（评论 5 条 / 订阅 3 次，各 10 分钟）；NAT 后的读者也会共享额度。限流窗口存在**进程内存**里，重启即清零。
-- **站点身份仍是占位值**（`Lumen` / `流明` / `站长` / `hi@example.com` / GitHub 空域名），可在后台「站点设置」改 —— 这些值会进 RSS、sitemap、JSON-LD 和每一张分享卡片，建议尽早改掉。
+- **站点身份已落地**：名称 `Lumen · 流明`、作者 `your-github-name`、邮箱 `you@example.com`、GitHub `github.com/your-github-name`（`data/settings.json` 与 `lib/site.ts` 的出厂默认值一致，后台「站点设置」可改）。**仍欠**：`site.url` 还是 `http://localhost:3000`（canonical / RSS / sitemap / JSON-LD 都用它，上线前必须换真域名），`footer.icp` 为空。
 - **PWA 只做"读"，不做"写"**：断网时评论 / 订阅 / 审核直接失败（不排队重发，避免"以为提交了其实没有"）；`/api` 与 `/admin` 明确不进缓存；页面缓存没有 TTL，只在再次访问且网络成功时刷新 —— 一篇文章被删后，读者离线仍可能看到缓存副本。改 `public/sw.js` 的缓存策略时**必须同步改 `VERSION`**，否则老读者会一直用旧策略。SW 只在 production 注册（`next dev` 下不生效）。
 - `next dev` 左下角的红色 `1 Issue` 是 Next 15 dev overlay 的 inspector 噪音（生产模式 error 为 0 条），见 `docs/06` 第 4 节第 5 条。
