@@ -451,7 +451,7 @@ npm start -- -p 3055           # 或 node node_modules/next/dist/bin/next start 
 
 ## 8. git 与 CI
 
-仓库已经是 git 仓库（`main` 分支，首次提交 `e7cd818`）。VSCode 左侧的「源代码管理」面板可以直接用，也可以在终端敲：
+仓库已经是 git 仓库（`main` 分支，首次提交 `ea5826d`）。你 clone 到自己的机器后，首次提交号会和你看到的不一样 —— 这是正常的：2026-12-25 为清除早期提交里的真实身份信息重写过历史，旧 SHA 已全部作废（详见 `docs/08` 的「历史重写」一行）。VSCode 左侧的「源代码管理」面板可以直接用，也可以在终端敲：
 
 ```powershell
 git status                      # 改了什么
