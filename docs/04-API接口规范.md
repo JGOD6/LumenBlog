@@ -366,6 +366,8 @@ double opt-in 的确认/退订链路。要做时新增 `confirmToken / confirmed
 ### `PATCH /api/settings`（管理）
 只接受白名单字段，写入 `data/settings.json` 并刷新缓存；`themeColor` 需为合法 hex。
 
+> **状态（2026-12-25）**：本节是需求期设想。实际落地为 `GET` / `PUT` / `DELETE /api/settings`，**三个方法都要登录**（`PUT` 另需 CSRF），没有"公开子集"这一层 —— 站点名、标语等公开文案在服务端渲染时直接读 `lib/settings.ts`，不经过 HTTP。`DELETE` 是"删掉 `data/settings.json` 回出厂值"。以 §11.1 为准。
+
 ### `GET /api/health`
 ```json
 { "ok": true, "data": { "version": "1.0.0", "uptime": 3600, "dataWritable": true, "posts": 27, "lastBackupAt": "2026-12-23T03:00:00.000Z" } }
@@ -405,7 +407,7 @@ double opt-in 的确认/退订链路。要做时新增 `confirmToken / confirmed
 
 | 接口 | 方法 | 鉴权 | 说明 |
 | --- | --- | --- | --- |
-| `/api/auth/setup` | POST | 公开（仅未初始化时） | 自定义第一个管理密码，写 `data/admin.json` 与 `data/.secret`。**模板默认走"登录即自动播种"**，所以这个接口通常用不到；想保留"首次访问自己设密码"的流程，设 `LUMEN_DISABLE_DEFAULT_PASSWORD=1` |
+| `/api/auth/setup` | POST / GET | 公开（POST 仅未初始化时） | POST 自定义第一个管理密码，写 `data/admin.json` 与 `data/.secret`。**模板默认走"登录即自动播种"**，所以这个接口通常用不到；想保留"首次访问自己设密码"的流程，设 `LUMEN_DISABLE_DEFAULT_PASSWORD=1`。GET 返回 `{ initialized, authenticated, username, csrfToken }`，与 `/api/auth/session` 等价 |
 | `/api/auth/login` | POST | 公开 | 字段 `password`、`remember`；失败 5 次锁 5 分钟；**`data/admin.json` 不存在时先用 `LUMEN_ADMIN_PASSWORD` 或默认口令 `lumen-2026` 播种**（`lib/auth.ts` 的 `ensureAdminSeeded`），播种的默认口令会在 `admin.json` 里留 `isDefaultPassword: true`，后台据此挂改密警告 |
 | `/api/auth/logout` | POST | 需 CSRF | 清 Cookie |
 | `/api/auth/session` | GET | 公开 | `{ initialized, authenticated, username }` |
@@ -417,11 +419,14 @@ double opt-in 的确认/退订链路。要做时新增 `confirmToken / confirmed
 | `/api/upload` | GET | 已登录 | 媒体库列表 `{ items: [{ name, url, size, uploadedAt }] }` |
 | `/api/upload` | POST | 已登录 + CSRF | `multipart/form-data`，字段 `file`；8MB 上限 + 魔数校验 |
 | `/api/media` | DELETE | 已登录 + CSRF | `?path=/uploads/202612/xxx.png`，物理删除 |
+| `/api/reactions` | GET / POST | 公开（无 CSRF） | `?slug=` 读三类计数与"我点过哪些"；POST `{ slug, type }` 切换（点过就取消），幂等靠访客 Cookie；按 IP 限流 |
+| `/api/views` | POST | 公开（无 CSRF） | `{ slug }` 记一次浏览，`lumen_vid` Cookie 去重 UV；每 IP 每分钟 30 次 |
 | `/api/comments` | GET | 公开 | `?slug=`，返回已通过的两级树；读限流 120 次/分钟 |
 | `/api/comments` | POST | 公开（无 CSRF） | 提交评论，写限流 5 条/10 分钟 + 4 类反垃圾；见第 5 节 |
 | `/api/comments/review` | POST | 已登录 + CSRF | 批量 `approve` / `reject` / `delete`（删除级联）；留言板也在这一台审 |
 | `/api/subscribe` | POST | 公开（无 CSRF） | 邮箱订阅：限流 3 次/10 分钟 + 蜜罐 + 归一化去重；`outcome` = `created` / `reactivated` / `exists` |
 | `/api/admin/subscribers` | GET | 已登录 | `?format=json`（summary + 按时间倒序的 items）/ `?format=csv`（带 BOM 的附件） |
+| `/api/settings` | GET / PUT / DELETE | 全部需登录（PUT 另需 CSRF） | GET 返回「当前生效值 + 后台存过的值 + 是否被改过」；PUT 覆盖保存，空字段即回出厂值；DELETE 删掉 `data/settings.json` 回出厂值 |
 | `/uploads/{月份}/{文件名}` | GET | 公开 | 读盘返回上传物，`immutable` 长缓存（见 ADR-015） |
 
 ### 11.2 文章写入 body（POST / PATCH 共用）
@@ -475,7 +480,7 @@ PATCH 是**局部更新**：没提交的字段沿用原值，避免"只改个标
 | `GET /api/subscribe/confirm`、`GET /api/subscribe/unsubscribe` | 没有确认/退订链接：本期不发信，退订靠作者手工改 `status` | 接发信通道时（ADR-021） |
 | `/api/friends`（增删改查） | 没有友链。导航里也没有 `/links` | 未排期（FR-406） |
 | `PATCH /api/taxonomy`（标签/分类重命名、合并） | 只能手改 `content/posts/*.md` 的 frontmatter | M5（FR-608） |
-| `POST /api/admin/backup`、`GET /api/admin/export`、`POST /api/admin/import` | 命令行 `npm run backup`（**只打 `content/`**） | M5（FR-611） |
+| `POST /api/admin/backup`、`GET /api/admin/export`、`POST /api/admin/import` | 命令行 `npm run backup`（打 `content/` + `data/`，排除会话密钥 `.secret`；导入靠解压回原位） | M5（FR-611） |
 | `GET /api/health` | 请求 `/` 看是否 200 | M5（部署前） |
 | `GET /api/search` | 不存在，也不需要：`/search-index.json`（构建期）+ `/search?q=`（服务端渲染） | 不做 |
 | `/api/pages`（独立页 CRUD） | `content/pages/{about,projects}.md` 构建期读取 | 不做 |

@@ -2,7 +2,7 @@
 
 > 一个可以直接拿去用的个人技术博客模板：Markdown 是内容，文件是数据库，好看是必要条件。
 
-**这是什么**：单作者、自托管、零外部依赖的完整博客系统 —— 读者侧 23 个页面、后台 9 个页面、17 个接口，自带评论审核、邮件订阅、全文搜索、PWA 离线阅读。**不需要数据库、不需要对象存储、不需要任何第三方服务**，`npm ci` 之后就能跑。
+**这是什么**：单作者、自托管、零外部依赖的完整博客系统 —— 读者侧 14 个页面 + 8 个资源路由（rss / atom / sitemap / robots / manifest / icon / search-index / uploads）、后台 9 个页面、17 个 `/api` 接口，自带评论审核、邮件订阅、全文搜索、PWA 离线阅读。**不需要数据库、不需要对象存储、不需要任何第三方服务**，`npm ci` 之后就能跑。
 
 **给谁用**：想有一个自己的技术博客、又不想把内容交给平台的人；想读一个真实体量的 Next.js 项目怎么从需求写到上线的人。
 
@@ -59,7 +59,7 @@
 </details>
 
 <details>
-<summary>更多截图（列表 / 归档 / 深色文章页 / 评论区）</summary>
+<summary>更多截图（列表 / 归档 / 文章页 / 搜索 / 专栏 / 分类 / 分享 / 评论 / 留言板 / 订阅）</summary>
 
 ![文章列表](docs/screenshots/02-posts-light.png)
 
@@ -67,7 +67,13 @@
 
 ![文章页（深色）](docs/screenshots/04-post-dark.png)
 
+![分享栏（深色）](docs/screenshots/09-post-share-dark.png)
+
 ![独立搜索页](docs/screenshots/05-search-light.png)
+
+![搜索页（深色）](docs/screenshots/05-search-dark.png)
+
+![专栏总览（深色）](docs/screenshots/06-series-dark.png)
 
 ![专栏章节页](docs/screenshots/07-series-detail-dark.png)
 
