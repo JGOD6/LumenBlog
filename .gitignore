@@ -21,3 +21,6 @@ data/
 
 # OG 图本地预览产物（实测用，不入库）
 reports/og-preview/
+
+# 运行截图（本地验证用，不入库）
+reports/screens/
