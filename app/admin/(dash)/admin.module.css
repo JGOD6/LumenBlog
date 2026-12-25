@@ -1,0 +1,131 @@
+/* 后台外壳：固定侧栏 + 滚动内容区。窄屏侧栏收到顶部变成横向滚动 */
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding: var(--sp-6) var(--sp-4);
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--bg));
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 0.4em;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--grad-hero);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brandText strong {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.brandText small {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+}
+
+.sidebarFoot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.siteLink {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding-inline: 0.4em;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.siteLink:hover {
+  color: var(--accent);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-inline: 0.4em;
+}
+
+.who {
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.main {
+  min-width: 0;
+  padding: var(--sp-8) var(--sp-8) var(--sp-16);
+}
+
+@media (width < 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-4);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebarFoot {
+    margin: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-top: 0;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    padding-left: var(--sp-3);
+  }
+
+  .main {
+    padding: var(--sp-6) var(--sp-4) var(--sp-12);
+  }
+}

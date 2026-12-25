@@ -1,0 +1,52 @@
+{
+  // 按 F5 时默认用第一条；想用别的在「运行和调试」左上角下拉里切换
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // ⭐ 日常推荐：一条命令把「服务端 + 它派生的子进程」都挂上调试器
+      // 断点打在 app/**、lib/**、features/** 里就能停；日志里会看到两个 attach 目标
+      // 用 `node …/next dev` 而不是 `npm run dev`：绕开 npm.ps1，执行策略禁脚本时也能跑
+      "name": "① Next dev（服务端调试，含子进程）",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "node node_modules/next/dist/bin/next dev",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      // 同上，但由 VSCode 亲手拉起 node，因此可以用 serverReadyAction 自动开浏览器
+      "name": "② Next dev（服务端调试 + 自动开页面）",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/next/dist/bin/next",
+      "args": ["dev"],
+      "runtimeArgs": ["--inspect=9229"],
+      "cwd": "${workspaceFolder}",
+      "autoAttachChildProcesses": true,
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "serverReadyAction": {
+        "pattern": "- Local: (https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      // 浏览器端断点（客户端组件、useEffect、事件处理里）
+      // 机器上没有 Chrome 就把 type 改成 pwa-msedge
+      "name": "③ 浏览器端（Chrome / Edge）",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}",
+      "sourceMaps": true
+    },
+    {
+      // 服务已经在终端里跑起来了（且带了 --inspect=9229）时，用它贴上去
+      "name": "④ 附加到已运行的服务端（9229）",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ]
+}

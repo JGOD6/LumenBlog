@@ -1,0 +1,14 @@
+# 统一换行符，避免 Windows/Linux 混用后整文件 diff。
+# 仓库里一律存 LF；Windows 上的编辑器（VSCode）与 git 默认都会按 LF 处理。
+* text=auto eol=lf
+
+# 二进制：不做任何换行转换，否则图片会被写坏。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.zip binary
+
+# 依赖锁文件：diff 无意义，但必须避免被自动合并策略改动
+package-lock.json -diff linguist-generated

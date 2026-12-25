@@ -1,0 +1,240 @@
+.wrap {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.checkAll {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.checkAll input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.ok,
+.error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--success);
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  font-size: 0.82rem;
+  color: var(--success);
+}
+
+.error {
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ------------------------------- 列表 ------------------------------- */
+.list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+  transition: border-color var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out);
+}
+
+.item:hover {
+  border-color: var(--border-strong);
+}
+
+.checked {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg-elev));
+}
+
+.check {
+  flex: 0 0 auto;
+  padding-top: 2px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.78rem;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.badge {
+  padding: 0 0.35rem;
+  border-radius: var(--r-sm);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+
+.status {
+  padding: 0 0.35rem;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+
+.pending {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.approved {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+
+.rejected {
+  background: var(--bg-inset);
+  color: var(--text-faint);
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-faint);
+}
+
+.postLink {
+  margin-left: auto;
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+}
+
+.postLink:hover {
+  color: var(--accent);
+}
+
+.content {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.content code {
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.content a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.content strong {
+  color: var(--text);
+}
+
+/* ------------------------------- 空态 ------------------------------- */
+.empty {
+  padding: var(--sp-8) var(--sp-6);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.emptyText {
+  margin-top: var(--sp-2);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+@media (width < 640px) {
+  .item {
+    padding: var(--sp-3);
+  }
+
+  .postLink {
+    margin-left: 0;
+    max-width: 100%;
+  }
+}

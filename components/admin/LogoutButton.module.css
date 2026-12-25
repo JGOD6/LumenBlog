@@ -1,0 +1,14 @@
+.button {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  padding: 0.35em 0.1em;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.button:hover {
+  color: var(--danger);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}

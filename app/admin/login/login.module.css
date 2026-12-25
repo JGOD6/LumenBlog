@@ -1,0 +1,130 @@
+/* 登录页：左品牌右表单。窄屏塌成单列，品牌区退化成一条顶部说明 */
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-8) var(--sp-4);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.aurora {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 70vh;
+  background:
+    radial-gradient(42% 60% at 22% 30%, var(--glow-a), transparent 70%),
+    radial-gradient(38% 55% at 76% 18%, var(--glow-b), transparent 72%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-12);
+  align-items: center;
+  padding: var(--sp-8);
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--grad-hero);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -12px rgb(79 70 229 / 70%);
+}
+
+.brandTitle {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+.brandLead {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.features {
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.features li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.features li::before {
+  content: '—';
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.backLink {
+  margin-top: var(--sp-4);
+  font-size: 0.82rem;
+  color: var(--text-faint);
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.backLink:hover {
+  color: var(--accent);
+}
+
+.panel {
+  display: flex;
+  justify-content: flex-end;
+  padding-left: var(--sp-8);
+  border-left: 1px solid var(--border);
+}
+
+@media (width < 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+    gap: var(--sp-6);
+    padding: var(--sp-6);
+  }
+
+  .features {
+    display: none;
+  }
+
+  .panel {
+    justify-content: flex-start;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: var(--sp-6);
+  }
+}

@@ -1,0 +1,63 @@
+.cover {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  isolation: isolate;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(42% 42% at var(--x1) var(--y1), var(--c1) 0%, transparent 68%),
+    radial-gradient(46% 46% at var(--x2) var(--y2), var(--c2) 0%, transparent 70%);
+  opacity: 0.62;
+  filter: blur(6px) saturate(112%);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 100% at 50% 120%, rgb(0 0 0 / 18%), transparent 60%);
+  mix-blend-mode: multiply;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, rgb(255 255 255 / 22%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 22%) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(90% 90% at 30% 20%, #000 25%, transparent 78%);
+  z-index: 1;
+}
+
+.ring {
+  position: absolute;
+  right: -12%;
+  bottom: -22%;
+  width: 62%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(255 255 255 / 42%);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.ring::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 50%;
+}
+
+[data-theme='dark'] .cover::before {
+  opacity: 0.5;
+}
+
+[data-theme='dark'] .cover::after {
+  background: radial-gradient(120% 100% at 50% 110%, rgb(0 0 0 / 55%), transparent 62%);
+}

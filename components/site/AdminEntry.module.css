@@ -1,0 +1,26 @@
+/* 页脚的管理入口：故意做得很轻，不抢访客注意力，但鼠标移上去要有反馈 */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  margin-inline-start: var(--sp-3);
+  padding-block: 0.15em;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+  text-decoration: none;
+  border-bottom: 1px dashed color-mix(in oklab, var(--text-faint) 45%, transparent);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}

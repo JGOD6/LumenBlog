@@ -1,0 +1,58 @@
+/* 设置页与占位页共用：标题区 + 卡片 + 说明列表 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  max-width: 980px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin-top: 6px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.panel {
+  padding: var(--sp-6);
+}
+
+.panelTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: var(--sp-3);
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+.list code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+  background: var(--bg-inset);
+  color: var(--text);
+}
+
+.hint {
+  margin-top: var(--sp-4);
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  line-height: 1.8;
+}

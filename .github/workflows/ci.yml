@@ -1,0 +1,90 @@
+name: CI
+
+# 两道质量闸：先跑不需要浏览器的（快、失败率高），再跑 E2E。
+# 为什么拆成两个 job：E2E 要装 Chromium + 起生产服务，比单元测试慢一个量级；
+# 拆开后，"lint 挂了"能在 1 分钟内看到结果，不用等 E2E。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支的旧运行自动取消：连续 push 时不浪费 runner
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: 质量闸（lint / typecheck / test / build）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # data/ 与 content/ 是运行期目录，data/ 不进仓库（见 .gitignore）。
+      # 构建期会读 data/settings.json（不存在则用默认值），这里建个空目录避免路径报错。
+      - name: 准备运行期目录
+        run: mkdir -p data
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: 类型检查
+        run: npm run typecheck
+
+      - name: 单元测试
+        run: npm run test
+
+      - name: 生产构建
+        run: npm run build
+
+  e2e:
+    name: 端到端（smoke / api / pwa / a11y）
+    needs: quality
+    runs-on: ubuntu-latest
+    env:
+      # 不配置这个 secret 时，api.spec.ts 里那 4 条 CSRF 用例自动 skip，其余照常跑。
+      # 想覆盖它们，得先有一份 data/admin.json（管理员口令哈希）——
+      # 而 data/ 不进仓库，所以在 CI 上要做就得先从 secret 还原备份，见 docs/02 §14。
+      LUMEN_TEST_PASSWORD: ${{ secrets.LUMEN_TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      # CI 上没有系统 Chrome，playwright.config.ts 会在 CI 环境退用自带 Chromium
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: 准备运行期目录
+        run: mkdir -p data
+
+      - name: 生产构建
+        run: npm run build
+
+      - name: 跑 E2E（自动在 3055 起服务）
+        run: npx playwright test
+
+      - name: 失败时上传报告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

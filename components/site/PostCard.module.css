@@ -1,0 +1,174 @@
+.card {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-elev);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  animation: cardRise var(--dur-3) var(--ease-out) both;
+  transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out);
+}
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.card:hover .title {
+  color: var(--accent);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+
+.card:hover .img {
+  transform: scale(1.035);
+}
+
+.pin {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 0.15em 0.6em;
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: var(--text-faint);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+}
+
+.category {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.title {
+  font-size: 1.16rem;
+  font-weight: 700;
+  line-height: 1.45;
+  transition: color var(--dur-2);
+  text-wrap: pretty;
+}
+
+.summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 0.4em;
+  list-style: none;
+}
+
+/* 精选：横向大卡 */
+.featured .link {
+  flex-direction: row;
+}
+
+.featured .media {
+  flex: 0 0 46%;
+  aspect-ratio: 4 / 3;
+}
+
+.featured .body {
+  justify-content: center;
+  gap: 0.75em;
+  padding: var(--sp-6) var(--sp-8);
+}
+
+.featured .title {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.3;
+}
+
+.featured .summary {
+  -webkit-line-clamp: 3;
+  font-size: 0.94rem;
+}
+
+/* 精选卡的正文高度由封面决定，标签紧跟摘要，避免中段出现大片空白 */
+.featured .tags {
+  margin-top: 0.4em;
+}
+
+@media (width < 768px) {
+  .featured .link {
+    flex-direction: column;
+  }
+
+  .featured .media {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  .featured .body {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+}

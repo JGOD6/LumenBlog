@@ -1,0 +1,303 @@
+/* -------------------------------------------------------------------- hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(64px, 11vw, 132px) clamp(56px, 9vw, 104px);
+  border-bottom: 1px solid var(--border);
+}
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.blobA,
+.blobB {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 1;
+}
+
+.blobA {
+  top: -18%;
+  left: -6%;
+  width: clamp(320px, 42vw, 560px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 40% 40%, var(--accent) 0%, transparent 66%);
+  opacity: 0.5;
+  animation: drift 18s var(--ease-in-out) infinite alternate;
+}
+
+.blobB {
+  top: 4%;
+  left: 22%;
+  width: clamp(240px, 30vw, 400px);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle at 60% 40%,
+    color-mix(in srgb, var(--accent-2) 62%, var(--accent)) 0%,
+    transparent 68%
+  );
+  opacity: 0.36;
+  animation: drift 22s var(--ease-in-out) infinite alternate-reverse;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 6%, 0) scale(1.08);
+  }
+}
+
+.heroInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-6);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.3em 0.9em 0.3em 0.7em;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elev) 70%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text-muted);
+  font-size: 0.79rem;
+  letter-spacing: 0.02em;
+  animation: rise var(--dur-3) var(--ease-out) both;
+}
+
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 20%, transparent);
+  animation: pulse 2.4s var(--ease-in-out) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 8%, transparent);
+  }
+}
+
+.title {
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6.4vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  animation: rise var(--dur-3) 80ms var(--ease-out) both;
+}
+
+.titleAccent {
+  background: var(--grad-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  max-width: 34ch;
+  color: var(--text-muted);
+  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  line-height: 1.9;
+  animation: rise var(--dur-3) 160ms var(--ease-out) both;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  animation: rise var(--dur-3) 240ms var(--ease-out) both;
+}
+
+/* ----------------------------------------------------------------- sections */
+.section {
+  padding-block: clamp(48px, 7vw, 88px);
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-8);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.2;
+}
+
+.sectionDesc {
+  margin-top: 0.4em;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.moreLink {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  transition: color var(--dur-1), transform var(--dur-2) var(--ease-out);
+}
+
+.moreLink:hover {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}
+
+/* ---------------------------------------------------------------- tag cloud */
+.tagCloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.3em 0.85em;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  transition: color var(--dur-1), border-color var(--dur-1), background var(--dur-1),
+    transform var(--dur-2) var(--ease-out);
+}
+
+.tagChip[data-size='md'] {
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+
+.tagChip[data-size='lg'] {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+.tagChip:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.tagCount {
+  color: var(--text-faint);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- subscribe */
+.subscribe {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-6);
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--r-xl);
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--bg-elev), var(--bg-elev)), var(--grad-hero);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: var(--shadow-md);
+}
+
+.subscribe::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 12%;
+  width: 40%;
+  height: 1px;
+  background: var(--grad-hero);
+  filter: blur(1px);
+  opacity: 0.9;
+}
+
+.subscribeTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+}
+
+.subscribeDesc {
+  margin-top: 0.5em;
+  max-width: 46ch;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.subscribeCopy {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.subscribeActions {
+  display: grid;
+  gap: var(--sp-3);
+  flex: 1 1 340px;
+  max-width: 420px;
+}
+
+/* RSS 是次选路线：比主按钮轻，但不做成纯文字链接 */
+.rssLink {
+  justify-self: start;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.rssLink:hover {
+  color: var(--text);
+}
+
+@media (width < 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    max-width: 100%;
+  }
+}

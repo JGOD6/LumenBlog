@@ -1,0 +1,93 @@
+{
+  // 注意：这里全部用 `node <入口脚本>` 直接调，不经过 npm。
+  // 原因：如果这台机器的 PowerShell 执行策略禁止运行脚本，npm.ps1 会被拦下（PSSecurityException），
+  // 而 node.exe 是 exe，不受执行策略限制，所以这样配最稳。
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Ctrl+Shift+B 直接跑它
+      "label": "dev",
+      "type": "shell",
+      "command": "node",
+      "args": ["node_modules/next/dist/bin/next", "dev"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "nextjs",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting",
+          "endsPattern": "Ready in"
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "node",
+      "args": ["node_modules/next/dist/bin/next", "build"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "start",
+      "type": "shell",
+      "command": "node",
+      "args": ["node_modules/next/dist/bin/next", "start"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "typecheck",
+      "type": "shell",
+      "command": "node",
+      "args": ["node_modules/typescript/bin/tsc", "--noEmit"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$tsc"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "new-post",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/new-post.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "backup",
+      "type": "shell",
+      "command": "node",
+      "args": ["scripts/backup.mjs"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

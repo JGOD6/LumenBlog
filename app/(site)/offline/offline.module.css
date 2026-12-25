@@ -1,0 +1,120 @@
+/*
+ * 离线页（FR-703）
+ * 这一页会被 Service Worker 预缓存，样式必须在首屏 CSS 里 —— 不能用 CSS-in-JS 或懒加载。
+ * 视觉上刻意比别的页面安静：大留白、无封面、无动效，暗示"这不是正常状态"。
+ */
+
+.page {
+  max-width: 720px;
+  padding-block: clamp(56px, 9vw, 104px);
+}
+
+.kicker {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-top: var(--sp-3);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.15;
+}
+
+.desc {
+  max-width: 56ch;
+  margin-top: var(--sp-3);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.desc strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.list {
+  display: grid;
+  gap: 1px;
+  margin-top: clamp(28px, 4vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  /* 用 1px 缝隙 + 底色画出分隔线，避免每个 li 各自加 border 后重叠成双线 */
+  background: var(--border);
+  overflow: hidden;
+}
+
+.list li {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--bg-elev);
+}
+
+.list strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.list span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(28px, 4vw, 40px);
+}
+
+.primary,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.62rem 1.15rem;
+  border-radius: var(--r-sm);
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.primary {
+  background: var(--grad-hero);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.ghost {
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+
+.primary:hover,
+.ghost:hover {
+  transform: translateY(-1px);
+}
+
+.primary:hover {
+  opacity: 0.92;
+}
+
+.ghost:hover {
+  background: var(--bg-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .ghost {
+    transition: none;
+  }
+  .primary:hover,
+  .ghost:hover {
+    transform: none;
+  }
+}

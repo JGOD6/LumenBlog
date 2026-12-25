@@ -1,0 +1,358 @@
+/* 评论区：与文章页同一套 token，不做"另一种设计语言" */
+.section {
+  margin-top: var(--sp-16);
+  padding-top: var(--sp-8);
+  border-top: 1px solid var(--border);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.count {
+  min-width: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* ------------------------------- 骨架 ------------------------------- */
+.skeleton {
+  display: grid;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.skelLine {
+  height: 0.8rem;
+  border-radius: var(--r-sm);
+  background: linear-gradient(90deg, var(--bg-subtle), var(--bg-elev), var(--bg-subtle));
+  background-size: 200% 100%;
+  animation: commentShimmer 1.4s ease-in-out infinite;
+}
+
+.skelLine:nth-child(2) {
+  width: 60%;
+}
+
+@keyframes commentShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skelLine {
+    animation: none;
+  }
+}
+
+/* ------------------------------- 列表 ------------------------------- */
+.list,
+.replies {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list {
+  display: grid;
+  gap: var(--sp-5);
+  margin-bottom: var(--sp-8);
+}
+
+.thread {
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px dashed var(--border);
+}
+
+.thread:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.replies {
+  display: grid;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  margin-left: var(--sp-8);
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--border);
+}
+
+.comment {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: hsl(var(--hue, 220) 70% 90%);
+  color: hsl(var(--hue, 220) 45% 30%);
+  font-size: 0.82rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+[data-theme='dark'] .avatar {
+  background: hsl(var(--hue, 220) 45% 26%);
+  color: hsl(var(--hue, 220) 70% 86%);
+}
+
+.mainCol {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: 0.2rem;
+}
+
+.name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.replyBtn {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.replyBtn:hover {
+  color: var(--accent);
+  background: var(--bg-subtle);
+}
+
+.replyBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.body {
+  font-size: 0.92rem;
+  line-height: 1.75;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.body code {
+  padding: 0.05em 0.32em;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.body strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* ------------------------------- 空态 ------------------------------- */
+.empty {
+  margin: 0 0 var(--sp-8);
+  padding: var(--sp-6);
+  border: 1px dashed var(--border);
+  border-radius: var(--r-md);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* ------------------------------- 表单 ------------------------------- */
+.form {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-elev);
+}
+
+.formTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-1);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.replyName {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.cancelReply {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.cancelReply:hover {
+  color: var(--text);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.fieldError {
+  color: var(--danger);
+  font-size: 0.76rem;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.notice,
+.error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--r-sm);
+  font-size: 0.82rem;
+}
+
+.notice {
+  border-left: 3px solid var(--success);
+  background: var(--bg-subtle);
+  color: var(--success);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  border-left: 3px solid var(--danger);
+  background: var(--bg-subtle);
+  color: var(--danger);
+}
+
+.retry {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+@media (width < 640px) {
+  .replies {
+    margin-left: var(--sp-4);
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,39 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+
+.button {
+  padding: 0.24em 0.6em;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  transition: color var(--dur-1), border-color var(--dur-1), background var(--dur-1);
+}
+
+.button:hover {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.error {
+  font-size: 0.72rem;
+  color: var(--danger);
+  max-width: 180px;
+  line-height: 1.5;
+}
+
+.done {
+  font-size: 0.72rem;
+  color: var(--success);
+  white-space: nowrap;
+}

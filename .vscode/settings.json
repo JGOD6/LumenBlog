@@ -1,0 +1,25 @@
+{
+  // 用项目自带的 TypeScript 5.9，避免 VSCode 内置旧版本误报
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // next dev 会高频写 .next，不排除的话全库搜索会又慢又噪
+  "search.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "**/backups": true
+  },
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/node_modules/**": true,
+    "**/backups/**": true
+  },
+
+  // 这个项目没有 ESLint / Prettier，别让保存时自动"修格式"
+  "editor.formatOnSave": false,
+
+  // Markdown 内容在 content/ 里，纯文本编辑即可
+  "files.associations": {
+    "*.mdx": "markdown"
+  }
+}
